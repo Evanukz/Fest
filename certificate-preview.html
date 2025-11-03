@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Preview</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>Certificate Preview</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="certificate-preview">
+            <h2>Your Achievement Certificate</h2>
+            <div id="certificate-container">
+                <!-- Certificate will be generated here -->
+            </div>
+        </div>
+        <div class="metric" id="certificate-actions">
+            <h2>Certificate Actions</h2>
+            <button id="generate-certificate-btn">Generate Certificate</button>
+            <button id="download-certificate-btn" style="display: none;">Download Certificate</button>
+        </div>
+    </main>
+    <script>
+        let studyPoints = 0;
+        let dailyStreak = 0;
+        let eduCoins = 0;
+        let performanceScore = [65, 59, 80, 81, 56, 55, 40];
+
+        function loadDataFromLocalStorage() {
+            // Load data from localStorage to sync with dashboard
+            studyPoints = parseInt(localStorage.getItem('studyPoints')) || 0;
+            dailyStreak = parseInt(localStorage.getItem('dailyStreak')) || 0;
+            eduCoins = parseInt(localStorage.getItem('eduCoins')) || 0;
+            performanceScore = JSON.parse(localStorage.getItem('performanceScore')) || [65, 59, 80, 81, 56, 55, 40];
+        }
+
+        function generateCertificate() {
+            const avgScore = performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length;
+            const certificateHTML = `
+                <div class="certificate">
+                    <div class="certificate-header">
+                        <h1>Certificate of Achievement</h1>
+                        <p>StudyBolt Performance Excellence</p>
+                    </div>
+                    <div class="certificate-body">
+                        <p>This is to certify that</p>
+                        <h2>You</h2>
+                        <p>have successfully demonstrated exceptional performance in system monitoring and study management.</p>
+                        <div class="certificate-stats">
+                            <div class="stat">
+                                <span class="stat-value">${Math.round(avgScore)}%</span>
+                                <span class="stat-label">Average Performance</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">${studyPoints}</span>
+                                <span class="stat-label">Study Points Earned</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">${dailyStreak}</span>
+                                <span class="stat-label">Day Streak</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value">${eduCoins}</span>
+                                <span class="stat-label">EduCoins Collected</span>
+                            </div>
+                        </div>
+                        <p>Awarded on ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    <div class="certificate-footer">
+                        <p>StudyBolt Learning Platform</p>
+                        <p>Excellence in Performance Monitoring</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('certificate-container').innerHTML = certificateHTML;
+            document.getElementById('download-certificate-btn').style.display = 'inline-block';
+        }
+
+        function downloadCertificate() {
+            // Simple download functionality - in a real app, this would generate a PDF
+            const certificateElement = document.querySelector('.certificate');
+            if (certificateElement) {
+                // Create a simple text version for download
+                const certificateText = `
+Certificate of Achievement - StudyBolt Performance Excellence
+
+This is to certify that You have successfully demonstrated exceptional performance in system monitoring and study management.
+
+Average Performance: ${Math.round(performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length)}%
+Study Points Earned: ${studyPoints}
+Day Streak: ${dailyStreak}
+EduCoins Collected: ${eduCoins}
+
+Awarded on ${new Date().toLocaleDateString()}
+
+StudyBolt Learning Platform
+Excellence in Performance Monitoring
+                `;
+
+                const blob = new Blob([certificateText], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'StudyBolt_Certificate.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                alert('Certificate downloaded successfully!');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('generate-certificate-btn').addEventListener('click', generateCertificate);
+        document.getElementById('download-certificate-btn').addEventListener('click', downloadCertificate);
+
+        // Initial load
+        loadDataFromLocalStorage();
+    </script>
+</body>
+</html>

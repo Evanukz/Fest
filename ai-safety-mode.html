@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Safety Mode</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>AI Safety Mode</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="safety-mode-toggle">
+            <h2>AI Safety Mode Control</h2>
+            <div id="safety-controls">
+                <div class="safety-toggle">
+                    <label for="safety-mode-enabled">Enable AI Safety Mode:</label>
+                    <input type="checkbox" id="safety-mode-enabled">
+                </div>
+                <div class="safety-level">
+                    <label for="safety-level">Safety Level:</label>
+                    <select id="safety-level">
+                        <option value="basic">Basic - Standard filtering</option>
+                        <option value="moderate">Moderate - Enhanced protection</option>
+                        <option value="strict">Strict - Maximum safety</option>
+                        <option value="custom">Custom - Personalized settings</option>
+                    </select>
+                </div>
+                <button id="apply-safety-settings">Apply Settings</button>
+            </div>
+        </div>
+        <div class="metric" id="safety-features">
+            <h2>Safety Features</h2>
+            <div id="features-container">
+                <div class="feature-item">
+                    <input type="checkbox" id="content-filtering" checked>
+                    <label for="content-filtering">Content Filtering</label>
+                    <p>Blocks inappropriate content and websites</p>
+                </div>
+                <div class="feature-item">
+                    <input type="checkbox" id="time-limits" checked>
+                    <label for="time-limits">Screen Time Limits</label>
+                    <p>Enforces daily usage restrictions</p>
+                </div>
+                <div class="feature-item">
+                    <input type="checkbox" id="activity-monitoring" checked>
+                    <label for="activity-monitoring">Activity Monitoring</label>
+                    <p>Tracks and reports user activity</p>
+                </div>
+                <div class="feature-item">
+                    <input type="checkbox" id="safe-search" checked>
+                    <label for="safe-search">Safe Search</label>
+                    <p>Filters search results for safe content</p>
+                </div>
+                <div class="feature-item">
+                    <input type="checkbox" id="emergency-alerts">
+                    <label for="emergency-alerts">Emergency Alerts</label>
+                    <p>Sends alerts for concerning behavior</p>
+                </div>
+                <div class="feature-item">
+                    <input type="checkbox" id="keyword-alerts">
+                    <label for="keyword-alerts">Keyword Alerts</label>
+                    <p>Monitors for potentially harmful keywords</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="safety-reports">
+            <h2>Safety Reports</h2>
+            <div id="reports-container">
+                <button id="generate-safety-report">Generate Safety Report</button>
+                <div id="safety-report-display" style="display: none;">
+                    <!-- Safety report will be displayed here -->
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="safety-education">
+            <h2>Online Safety Education</h2>
+            <div id="education-container">
+                <h3>Learn About Online Safety</h3>
+                <div class="safety-tip">
+                    <h4>🛡️ Password Security</h4>
+                    <p>Use strong, unique passwords and enable two-factor authentication.</p>
+                </div>
+                <div class="safety-tip">
+                    <h4>🔒 Privacy Settings</h4>
+                    <p>Regularly review and adjust your privacy settings on all platforms.</p>
+                </div>
+                <div class="safety-tip">
+                    <h4>🚫 Stranger Danger Online</h4>
+                    <p>Never share personal information with strangers online.</p>
+                </div>
+                <div class="safety-tip">
+                    <h4>📱 Digital Citizenship</h4>
+                    <p>Be respectful and responsible in your online interactions.</p>
+                </div>
+                <div class="safety-tip">
+                    <h4>⚠️ Recognize Scams</h4>
+                    <p>Be wary of unsolicited messages asking for money or personal information.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        let safetyModeEnabled = false;
+        let safetyLevel = 'basic';
+
+        function loadSafetySettings() {
+            // Load settings from localStorage
+            safetyModeEnabled = localStorage.getItem('safetyModeEnabled') === 'true';
+            safetyLevel = localStorage.getItem('safetyLevel') || 'basic';
+
+            // Update UI
+            document.getElementById('safety-mode-enabled').checked = safetyModeEnabled;
+            document.getElementById('safety-level').value = safetyLevel;
+
+            // Load individual features
+            const features = ['content-filtering', 'time-limits', 'activity-monitoring', 'safe-search', 'emergency-alerts', 'keyword-alerts'];
+            features.forEach(feature => {
+                const enabled = localStorage.getItem(feature) !== 'false'; // Default to true
+                document.getElementById(feature).checked = enabled;
+            });
+        }
+
+        function saveSafetySettings() {
+            safetyModeEnabled = document.getElementById('safety-mode-enabled').checked;
+            safetyLevel = document.getElementById('safety-level').value;
+
+            localStorage.setItem('safetyModeEnabled', safetyModeEnabled);
+            localStorage.setItem('safetyLevel', safetyLevel);
+
+            // Save individual features
+            const features = ['content-filtering', 'time-limits', 'activity-monitoring', 'safe-search', 'emergency-alerts', 'keyword-alerts'];
+            features.forEach(feature => {
+                const enabled = document.getElementById(feature).checked;
+                localStorage.setItem(feature, enabled);
+            });
+
+            alert('Safety settings saved successfully!');
+        }
+
+        function generateSafetyReport() {
+            const reportData = {
+                safetyModeEnabled: safetyModeEnabled,
+                safetyLevel: safetyLevel,
+                features: {
+                    contentFiltering: document.getElementById('content-filtering').checked,
+                    timeLimits: document.getElementById('time-limits').checked,
+                    activityMonitoring: document.getElementById('activity-monitoring').checked,
+                    safeSearch: document.getElementById('safe-search').checked,
+                    emergencyAlerts: document.getElementById('emergency-alerts').checked,
+                    keywordAlerts: document.getElementById('keyword-alerts').checked
+                },
+                generatedAt: new Date().toLocaleString()
+            };
+
+            const reportHTML = `
+                <div class="safety-report">
+                    <h3>Safety Mode Report</h3>
+                    <p><strong>Generated:</strong> ${reportData.generatedAt}</p>
+                    <p><strong>Safety Mode:</strong> ${reportData.safetyModeEnabled ? 'Enabled' : 'Disabled'}</p>
+                    <p><strong>Safety Level:</strong> ${reportData.safetyLevel.charAt(0).toUpperCase() + reportData.safetyLevel.slice(1)}</p>
+                    <h4>Active Features:</h4>
+                    <ul>
+                        ${reportData.features.contentFiltering ? '<li>✅ Content Filtering</li>' : '<li>❌ Content Filtering</li>'}
+                        ${reportData.features.timeLimits ? '<li>✅ Screen Time Limits</li>' : '<li>❌ Screen Time Limits</li>'}
+                        ${reportData.features.activityMonitoring ? '<li>✅ Activity Monitoring</li>' : '<li>❌ Activity Monitoring</li>'}
+                        ${reportData.features.safeSearch ? '<li>✅ Safe Search</li>' : '<li>❌ Safe Search</li>'}
+                        ${reportData.features.emergencyAlerts ? '<li>✅ Emergency Alerts</li>' : '<li>❌ Emergency Alerts</li>'}
+                        ${reportData.features.keywordAlerts ? '<li>✅ Keyword Alerts</li>' : '<li>❌ Keyword Alerts</li>'}
+                    </ul>
+                    <h4>Safety Recommendations:</h4>
+                    <ul>
+                        <li>Regularly review and update safety settings</li>
+                        <li>Educate yourself about online safety best practices</li>
+                        <li>Monitor your digital footprint and privacy settings</li>
+                        <li>Use strong passwords and enable two-factor authentication</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('safety-report-display').innerHTML = reportHTML;
+            document.getElementById('safety-report-display').style.display = 'block';
+        }
+
+        // Event listeners
+        document.getElementById('apply-safety-settings').addEventListener('click', saveSafetySettings);
+        document.getElementById('generate-safety-report').addEventListener('click', generateSafetyReport);
+
+        // Initial load
+        loadSafetySettings();
+    </script>
+</body>
+</html>

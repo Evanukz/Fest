@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Backup / Cloud Sync</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .backup-status {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .backup-progress {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .backup-progress-fill {
+            height: 100%;
+            background: #28a745;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .sync-options {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .sync-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .sync-toggle:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #007bff;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        .backup-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .backup-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .backup-btn.primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .backup-btn.primary:hover {
+            background: #0056b3;
+        }
+
+        .backup-btn.secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .backup-btn.secondary:hover {
+            background: #545b62;
+        }
+
+        .backup-btn.danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .backup-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .cloud-providers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .cloud-provider {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cloud-provider:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .cloud-provider.selected {
+            border-color: #007bff;
+            background: #f8f9ff;
+        }
+
+        .cloud-provider-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .backup-history {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .storage-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .storage-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .storage-used {
+            height: 100%;
+            background: #28a745;
+            width: 45%;
+        }
+
+        .sync-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .sync-status.syncing {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .sync-status.error {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>App Backup / Cloud Sync</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+            <a href="auto-logout.html">Auto-Logout on Violation</a>
+            <a href="session-lock.html">Session Lock</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="backup-overview">
+            <h2>Backup & Sync Overview</h2>
+            <div class="backup-status" id="backup-status">
+                <h3>🔄 Sync Status: <span id="sync-status-text">Active</span></h3>
+                <div class="backup-progress">
+                    <div class="backup-progress-fill" id="backup-progress-fill"></div>
+                </div>
+                <p>Last Backup: <span id="last-backup">2 hours ago</span></p>
+                <p>Next Scheduled: <span id="next-backup">In 4 hours</span></p>
+            </div>
+            <div class="storage-info">
+                <h3>☁️ Cloud Storage</h3>
+                <div class="storage-bar">
+                    <div class="storage-used" id="storage-used"></div>
+                </div>
+                <p><span id="storage-used-text">2.1 GB</span> of <span id="storage-total">5 GB</span> used</p>
+            </div>
+        </div>
+        <div class="metric" id="sync-options">
+            <h2>Sync Options</h2>
+            <div class="sync-options">
+                <div class="sync-toggle">
+                    <div>
+                        <strong>Auto Backup</strong>
+                        <p>Automatically backup data when app closes</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="auto-backup-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="sync-toggle">
+                    <div>
+                        <strong>Real-time Sync</strong>
+                        <p>Sync changes instantly across devices</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="realtime-sync-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="sync-toggle">
+                    <div>
+                        <strong>Wi-Fi Only</strong>
+                        <p>Only sync when connected to Wi-Fi</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="wifi-only-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="sync-toggle">
+                    <div>
+                        <strong>Backup Photos</strong>
+                        <p>Include screenshots and certificates in backup</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="photos-backup-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="sync-toggle">
+                    <div>
+                        <strong>Compress Data</strong>
+                        <p>Compress backups to save storage space</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="compress-toggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="cloud-providers">
+            <h2>Cloud Storage Providers</h2>
+            <div class="cloud-providers">
+                <div class="cloud-provider selected" data-provider="google">
+                    <div class="cloud-provider-icon">☁️</div>
+                    <h4>Google Drive</h4>
+                    <p>15 GB free storage</p>
+                    <small>Connected</small>
+                </div>
+                <div class="cloud-provider" data-provider="dropbox">
+                    <div class="cloud-provider-icon">📦</div>
+                    <h4>Dropbox</h4>
+                    <p>2 GB free storage</p>
+                    <small>Not connected</small>
+                </div>
+                <div class="cloud-provider" data-provider="onedrive">
+                    <div class="cloud-provider-icon">💾</div>
+                    <h4>OneDrive</h4>
+                    <p>5 GB free storage</p>
+                    <small>Not connected</small>
+                </div>
+                <div class="cloud-provider" data-provider="icloud">
+                    <div class="cloud-provider-icon">🍎</div>
+                    <h4>iCloud</h4>
+                    <p>5 GB free storage</p>
+                    <small>Not connected</small>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="backup-controls">
+            <h2>Backup Controls</h2>
+            <div class="backup-controls">
+                <button class="backup-btn primary" id="backup-now">Backup Now</button>
+                <button class="backup-btn secondary" id="sync-now">Sync Now</button>
+                <button class="backup-btn secondary" id="restore-backup">Restore from Backup</button>
+                <button class="backup-btn danger" id="delete-old">Delete Old Backups</button>
+            </div>
+            <div id="backup-schedule">
+                <h3>Backup Schedule</h3>
+                <p>Daily backups at: <select id="backup-time">
+                    <option value="02:00">2:00 AM</option>
+                    <option value="06:00">6:00 AM</option>
+                    <option value="12:00" selected>12:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                    <option value="22:00">10:00 PM</option>
+                </select></p>
+                <p>Backup frequency: <select id="backup-frequency">
+                    <option value="daily" selected>Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                </select></p>
+            </div>
+        </div>
+        <div class="metric" id="backup-data">
+            <h2>Data to Backup</h2>
+            <div id="data-categories">
+                <h3>What Gets Backed Up:</h3>
+                <div class="feature-item">
+                    <h4>📊 Progress Data</h4>
+                    <p>Study points, streaks, achievements, and performance metrics</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🪙 EduCoins & Rewards</h4>
+                    <p>Coin balance, purchase history, and redeemed rewards</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📜 Certificates</h4>
+                    <p>Achievement certificates and progress reports</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⚙️ Settings & Preferences</h4>
+                    <p>App settings, parental controls, and user preferences</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📸 Screenshots & Media</h4>
+                    <p>Captured screenshots and study session recordings</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📝 Activity Logs</h4>
+                    <p>Usage history, violation logs, and session data</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="backup-history">
+            <h2>Backup History</h2>
+            <div id="history-controls">
+                <button id="view-backup-history">View Backup History</button>
+                <button id="download-backup">Download Latest Backup</button>
+            </div>
+            <div id="history-display" style="display: none;">
+                <div class="backup-history" id="backup-history-entries">
+                    <!-- History entries will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sync Status Notification -->
+    <div class="sync-status" id="sync-status-notification">
+        <span id="sync-status-message">Syncing...</span>
+    </div>
+
+    <script>
+        let backupHistory = [];
+        let isSyncing = false;
+        let selectedProvider = 'google';
+        let storageUsed = 2.1;
+        let storageTotal = 5;
+
+        // Backup and sync functions
+        function startBackup() {
+            if (isSyncing) return;
+
+            isSyncing = true;
+            showSyncStatus('Backing up data...', 'syncing');
+
+            const progressFill = document.getElementById('backup-progress-fill');
+            let progress = 0;
+
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    completeBackup();
+                }
+            }, 200);
+        }
+
+        function completeBackup() {
+            isSyncing = false;
+            showSyncStatus('Backup completed successfully!', 'success');
+
+            // Update last backup time
+            const now = new Date();
+            document.getElementById('last-backup').textContent = 'Just now';
+
+            // Add to history
+            const backupEntry = {
+                timestamp: now.toISOString(),
+                type: 'backup',
+                size: '1.2 GB',
+                provider: selectedProvider,
+                status: 'completed'
+            };
+
+            backupHistory.push(backupEntry);
+            localStorage.setItem('backupHistory', JSON.stringify(backupHistory));
+
+            // Update storage
+            storageUsed += 0.1;
+            updateStorageDisplay();
+
+            setTimeout(() => {
+                hideSyncStatus();
+            }, 3000);
+        }
+
+        function startSync() {
+            if (isSyncing) return;
+
+            isSyncing = true;
+            showSyncStatus('Syncing data...', 'syncing');
+
+            setTimeout(() => {
+                isSyncing = false;
+                showSyncStatus('Sync completed!', 'success');
+                setTimeout(() => hideSyncStatus(), 2000);
+            }, 2000);
+        }
+
+        function restoreBackup() {
+            if (confirm('This will restore your data from the latest backup. Current unsaved changes may be lost. Continue?')) {
+                showSyncStatus('Restoring from backup...', 'syncing');
+
+                setTimeout(() => {
+                    showSyncStatus('Restore completed!', 'success');
+                    setTimeout(() => hideSyncStatus(), 2000);
+                    alert('Data restored successfully from backup.');
+                }, 3000);
+            }
+        }
+
+        function deleteOldBackups() {
+            if (confirm('Delete backups older than 30 days? This action cannot be undone.')) {
+                // Simulate deletion
+                const oldBackups = backupHistory.filter(entry => {
+                    const entryDate = new Date(entry.timestamp);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    return entryDate < thirtyDaysAgo;
+                });
+
+                backupHistory = backupHistory.filter(entry => {
+                    const entryDate = new Date(entry.timestamp);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    return entryDate >= thirtyDaysAgo;
+                });
+
+                localStorage.setItem('backupHistory', JSON.stringify(backupHistory));
+                alert(`Deleted ${oldBackups.length} old backups.`);
+                updateStorageDisplay();
+            }
+        }
+
+        function showSyncStatus(message, type = 'success') {
+            const notification = document.getElementById('sync-status-notification');
+            const messageEl = document.getElementById('sync-status-message');
+
+            messageEl.textContent = message;
+            notification.className = 'sync-status';
+
+            if (type === 'syncing') {
+                notification.classList.add('syncing');
+            } else if (type === 'error') {
+                notification.classList.add('error');
+            }
+
+            notification.style.display = 'block';
+        }
+
+        function hideSyncStatus() {
+            document.getElementById('sync-status-notification').style.display = 'none';
+        }
+
+        function updateStorageDisplay() {
+            const usedBar = document.getElementById('storage-used');
+            const usedText = document.getElementById('storage-used-text');
+
+            const percentage = (storageUsed / storageTotal) * 100;
+            usedBar.style.width = percentage + '%';
+            usedText.textContent = storageUsed.toFixed(1) + ' GB';
+        }
+
+        function loadBackupHistory() {
+            backupHistory = JSON.parse(localStorage.getItem('backupHistory')) || [];
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('backup-history-entries');
+            historyContainer.innerHTML = '';
+
+            if (backupHistory.length === 0) {
+                historyContainer.innerHTML = '<p>No backups recorded.</p>';
+                return;
+            }
+
+            backupHistory.slice(-10).reverse().forEach((entry, index) => {
+                const entryEl = document.createElement('div');
+                entryEl.innerHTML = `
+                    <strong>${entry.type === 'backup' ? 'Backup' : 'Sync'} ${backupHistory.length - index}:</strong> ${new Date(entry.timestamp).toLocaleString()}<br>
+                    Size: ${entry.size || 'N/A'}<br>
+                    Provider: ${entry.provider}<br>
+                    Status: ${entry.status}<br><hr>
+                `;
+                historyContainer.appendChild(entryEl);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('backup-now').addEventListener('click', startBackup);
+        document.getElementById('sync-now').addEventListener('click', startSync);
+        document.getElementById('restore-backup').addEventListener('click', restoreBackup);
+        document.getElementById('delete-old').addEventListener('click', deleteOldBackups);
+
+        document.getElementById('view-backup-history').addEventListener('click', () => {
+            const historyDisplay = document.getElementById('history-display');
+            historyDisplay.style.display = historyDisplay.style.display === 'none' ? 'block' : 'none';
+            updateHistoryDisplay();
+        });
+
+        document.getElementById('download-backup').addEventListener('click', () => {
+            alert('Downloading latest backup... (This would download a backup file in a real implementation)');
+        });
+
+        // Cloud provider selection
+        document.querySelectorAll('.cloud-provider').forEach(provider => {
+            provider.addEventListener('click', function() {
+                document.querySelectorAll('.cloud-provider').forEach(p => p.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedProvider = this.dataset.provider;
+
+                // Update status text
+                const statusText = this.querySelector('small').textContent;
+                if (statusText === 'Not connected') {
+                    alert(`Connecting to ${this.querySelector('h4').textContent}... (This would open OAuth flow in real implementation)`);
+                    this.querySelector('small').textContent = 'Connected';
+                }
+            });
+        });
+
+        // Settings persistence
+        document.querySelectorAll('.sync-options input[type="checkbox"]').forEach(toggle => {
+            const settingKey = toggle.id.replace('-toggle', '');
+            const savedValue = localStorage.getItem(settingKey);
+            if (savedValue !== null) {
+                toggle.checked = savedValue === 'true';
+            }
+
+            toggle.addEventListener('change', function() {
+                localStorage.setItem(settingKey, this.checked);
+            });
+        });
+
+        document.getElementById('backup-time').addEventListener('change', function() {
+            localStorage.setItem('backupTime', this.value);
+        });
+
+        document.getElementById('backup-frequency').addEventListener('change', function() {
+            localStorage.setItem('backupFrequency', this.value);
+        });
+
+        // Load saved settings
+        function loadSettings() {
+            const backupTime = localStorage.getItem('backupTime') || '12:00';
+            const backupFrequency = localStorage.getItem('backupFrequency') || 'daily';
+
+            document.getElementById('backup-time').value = backupTime;
+            document.getElementById('backup-frequency').value = backupFrequency;
+        }
+
+        // Initialize
+        loadSettings();
+        loadBackupHistory();
+        updateStorageDisplay();
+
+        // Demo: Add a test backup button
+        const testBackupBtn = document.createElement('button');
+        testBackupBtn.textContent = 'Test Backup (Demo)';
+        testBackupBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;';
+        testBackupBtn.addEventListener('click', startBackup);
+        document.body.appendChild(testBackupBtn);
+    </script>
+</body>
+</html>

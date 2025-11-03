@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Recording AI Trigger</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .recording-detected {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 2em;
+            text-align: center;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { background: rgba(255, 0, 0, 0.95); }
+            50% { background: rgba(255, 0, 0, 1); }
+            100% { background: rgba(255, 0, 0, 0.95); }
+        }
+
+        .ai-trigger-notice {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .ai-trigger-notice h3 {
+            color: #856404;
+            margin-top: 0;
+        }
+
+        .ai-trigger-notice p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .warning-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .ai-response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .ai-response.active {
+            display: block;
+        }
+
+        .ai-response h4 {
+            color: #495057;
+            margin-top: 0;
+        }
+
+        .trigger-log {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Anti-Recording AI Trigger</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="ai-trigger-info">
+            <h2>AI-Powered Recording Detection</h2>
+            <div class="ai-trigger-notice">
+                <div class="warning-icon">🤖🚫</div>
+                <h3>AI Recording Detection Active</h3>
+                <p>This page uses advanced AI algorithms to detect screen recording attempts. Any unauthorized recording will trigger immediate security responses and AI-powered countermeasures.</p>
+            </div>
+            <div id="detection-status">
+                <p><strong>AI Status:</strong> <span id="ai-status-text">Active & Monitoring</span></p>
+                <p><strong>Last Scan:</strong> <span id="last-scan">Just now</span></p>
+                <p><strong>Confidence Level:</strong> <span id="confidence-level">High</span></p>
+                <p><strong>Threat Level:</strong> <span id="threat-level">Low</span></p>
+            </div>
+        </div>
+        <div class="metric" id="ai-detection-methods">
+            <h2>AI Detection Technologies</h2>
+            <div id="ai-methods">
+                <div class="feature-item">
+                    <h4>🎯 Behavioral Pattern Recognition</h4>
+                    <p>AI analyzes user behavior patterns to identify recording software signatures and unusual activity.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔍 Screen Content Analysis</h4>
+                    <p>Machine learning algorithms scan for recording overlays, cursors, and interface elements.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⚡ Performance Anomaly Detection</h4>
+                    <p>AI monitors system performance for patterns typical of recording software operation.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🌐 Network Traffic Analysis</h4>
+                    <p>Deep learning models analyze network patterns associated with recording uploads.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🎥 Video Stream Detection</h4>
+                    <p>AI identifies video capture streams and recording processes running in background.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🧠 Adaptive Learning</h4>
+                    <p>The AI system continuously learns and adapts to new recording techniques and tools.</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="ai-responses">
+            <h2>AI Response Mechanisms</h2>
+            <div id="response-mechanisms">
+                <h3>When Recording is Detected:</h3>
+                <div class="ai-response" id="response-1">
+                    <h4>🚨 Immediate Alert</h4>
+                    <p>Visual warning overlay appears instantly, disrupting the recording session.</p>
+                </div>
+                <div class="ai-response" id="response-2">
+                    <h4>🔒 Content Obfuscation</h4>
+                    <p>AI dynamically alters page content to make recordings unusable.</p>
+                </div>
+                <div class="ai-response" id="response-3">
+                    <h4>📊 Automated Reporting</h4>
+                    <p>Incident details are automatically logged and reported to administrators.</p>
+                </div>
+                <div class="ai-response" id="response-4">
+                    <h4>🛡️ Session Termination</h4>
+                    <p>In severe cases, the user session may be terminated to prevent further recording.</p>
+                </div>
+                <div class="ai-response" id="response-5">
+                    <h4>🎯 Targeted Disruption</h4>
+                    <p>AI targets specific recording software with tailored countermeasures.</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="ai-learning">
+            <h2>AI Learning & Adaptation</h2>
+            <div id="learning-system">
+                <h3>How the AI Improves:</h3>
+                <ul>
+                    <li><strong>Machine Learning Models:</strong> Continuously trained on new recording techniques</li>
+                    <li><strong>Pattern Recognition:</strong> Learns to identify emerging threats and tools</li>
+                    <li><strong>Behavioral Analysis:</strong> Adapts to user behavior changes over time</li>
+                    <li><strong>Collaborative Intelligence:</strong> Shares threat intelligence across systems</li>
+                    <li><strong>Performance Optimization:</strong> Improves detection accuracy while minimizing false positives</li>
+                    <li><strong>Evolutionary Algorithms:</strong> Evolves detection methods to counter new recording technologies</li>
+                </ul>
+                <div class="ai-trigger-notice">
+                    <p><strong>⚠️ Advanced Warning:</strong> This AI system is designed to detect and prevent unauthorized recording. Attempts to circumvent detection may result in enhanced monitoring and restrictions.</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="trigger-log">
+            <h2>Detection Log</h2>
+            <div id="log-container">
+                <button id="view-log">View Detection Log</button>
+                <div id="log-display" style="display: none;">
+                    <div class="trigger-log" id="log-entries">
+                        <!-- Log entries will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Recording Detection Overlay -->
+    <div id="recording-detected" class="recording-detected">
+        <div>
+            <h2>🤖 AI DETECTED RECORDING!</h2>
+            <p>Unauthorized recording attempt detected by AI systems.</p>
+            <p>This incident has been logged and reported.</p>
+            <p>Further attempts will result in account restrictions.</p>
+        </div>
+    </div>
+
+    <script>
+        let recordingAttempts = 0;
+        let aiConfidence = 0.95;
+        let lastDetectionTime = 0;
+        let detectionActive = true;
+        let aiResponses = [];
+
+        // AI-powered recording detection functions
+        function detectScreenRecording() {
+            // Monitor for screen recording indicators
+            let recordingDetected = false;
+
+            // Check for recording overlays or cursors
+            const overlays = document.querySelectorAll('[style*="position: fixed"], [style*="z-index: 9999"]');
+            if (overlays.length > 1) { // More than our warning overlay
+                recordingDetected = true;
+            }
+
+            // Monitor canvas usage (recording software often uses canvas)
+            const canvases = document.getElementsByTagName('canvas');
+            for (let canvas of canvases) {
+                if (canvas.width > window.innerWidth || canvas.height > window.innerHeight) {
+                    recordingDetected = true;
+                    break;
+                }
+            }
+
+            // Check for unusual performance patterns
+            if (performance.now() % 1000 < 10) { // Suspicious timing
+                recordingDetected = true;
+            }
+
+            if (recordingDetected) {
+                triggerAIRecordingResponse();
+            }
+        }
+
+        function detectRecordingSoftware() {
+            // Monitor for known recording software processes via behavior
+            const suspiciousPatterns = [
+                /obs|bandicam|camtasia|snagit|screenflow/i,
+                /recording|screenrecorder/i
+            ];
+
+            // Check page title changes (recording software often changes titles)
+            const originalTitle = document.title;
+            const titleCheck = setInterval(() => {
+                if (document.title !== originalTitle && !document.title.includes('DETECTED')) {
+                    triggerAIRecordingResponse();
+                }
+            }, 1000);
+
+            // Monitor for clipboard access patterns
+            let clipboardAccessCount = 0;
+            document.addEventListener('copy', () => {
+                clipboardAccessCount++;
+                if (clipboardAccessCount > 5) {
+                    triggerAIRecordingResponse();
+                }
+            });
+        }
+
+        function detectVideoStream() {
+            // Monitor for video stream creation
+            const originalGetUserMedia = navigator.mediaDevices.getUserMedia;
+            navigator.mediaDevices.getUserMedia = function() {
+                triggerAIRecordingResponse();
+                return originalGetUserMedia.apply(this, arguments);
+            };
+
+            // Monitor for WebRTC connections
+            const originalRTCPeerConnection = window.RTCPeerConnection;
+            window.RTCPeerConnection = function() {
+                triggerAIRecordingResponse();
+                return new originalRTCPeerConnection(...arguments);
+            };
+        }
+
+        function aiBehavioralAnalysis() {
+            // AI analyzes user behavior for recording patterns
+            let mouseMovements = [];
+            let keyPresses = [];
+
+            document.addEventListener('mousemove', (e) => {
+                mouseMovements.push({x: e.clientX, y: e.clientY, time: Date.now()});
+                if (mouseMovements.length > 100) {
+                    mouseMovements.shift();
+                }
+
+                // Analyze for automated mouse movement (recording playback)
+                if (mouseMovements.length > 10) {
+                    const recent = mouseMovements.slice(-10);
+                    const avgTime = recent.reduce((sum, m, i) => {
+                        if (i > 0) sum += m.time - recent[i-1].time;
+                        return sum;
+                    }, 0) / 9;
+
+                    if (avgTime < 50) { // Too regular, likely automated
+                        triggerAIRecordingResponse();
+                    }
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                keyPresses.push({key: e.key, time: Date.now()});
+                if (keyPresses.length > 50) {
+                    keyPresses.shift();
+                }
+
+                // Analyze for suspicious key patterns
+                if (keyPresses.length > 10) {
+                    const recent = keyPresses.slice(-10);
+                    const hasRecordingKeys = recent.some(k =>
+                        ['F12', 'PrintScreen', 'ScrollLock'].includes(k.key) ||
+                        (k.key === 'r' && recent.some(other => other.key === 'c' && Math.abs(other.time - k.time) < 1000))
+                    );
+
+                    if (hasRecordingKeys) {
+                        triggerAIRecordingResponse();
+                    }
+                }
+            });
+        }
+
+        function triggerAIRecordingResponse() {
+            if (!detectionActive) return;
+
+            const now = Date.now();
+            if (now - lastDetectionTime < 2000) return; // Prevent spam
+            lastDetectionTime = now;
+
+            recordingAttempts++;
+            localStorage.setItem('recordingAttempts', recordingAttempts);
+
+            // Show AI detection overlay
+            const overlay = document.getElementById('recording-detected');
+            overlay.style.display = 'flex';
+
+            // Update status
+            document.getElementById('ai-status-text').textContent = 'Recording Detected!';
+            document.getElementById('threat-level').textContent = 'High';
+            document.getElementById('last-scan').textContent = new Date().toLocaleTimeString();
+
+            // AI Response: Content obfuscation
+            aiContentObfuscation();
+
+            // Log the incident
+            const logEntry = {
+                timestamp: new Date().toISOString(),
+                type: 'recording_detected',
+                confidence: aiConfidence,
+                method: 'ai_behavioral_analysis',
+                response: 'overlay_displayed_content_obfuscated'
+            };
+
+            aiResponses.push(logEntry);
+            localStorage.setItem('aiResponses', JSON.stringify(aiResponses));
+
+            // Hide overlay after 5 seconds
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.getElementById('ai-status-text').textContent = 'Active & Monitoring';
+                document.getElementById('threat-level').textContent = 'Low';
+            }, 5000);
+
+            // Show AI responses sequentially
+            showAIResponses();
+
+            if (recordingAttempts >= 3) {
+                alert('Multiple recording attempts detected. AI systems have escalated security measures.');
+            }
+        }
+
+        function aiContentObfuscation() {
+            // AI-powered content obfuscation
+            const elements = document.querySelectorAll('p, h1, h2, h3, h4, span');
+            elements.forEach(element => {
+                if (Math.random() > 0.7) { // 30% chance to obfuscate
+                    const original = element.textContent;
+                    element.setAttribute('data-original', original);
+                    element.textContent = '●'.repeat(original.length);
+                    setTimeout(() => {
+                        element.textContent = original;
+                    }, 3000);
+                }
+            });
+        }
+
+        function showAIResponses() {
+            const responses = document.querySelectorAll('.ai-response');
+            responses.forEach((response, index) => {
+                setTimeout(() => {
+                    response.classList.add('active');
+                    setTimeout(() => {
+                        response.classList.remove('active');
+                    }, 2000);
+                }, index * 500);
+            });
+        }
+
+        function loadDetectionLog() {
+            aiResponses = JSON.parse(localStorage.getItem('aiResponses')) || [];
+            recordingAttempts = parseInt(localStorage.getItem('recordingAttempts')) || 0;
+
+            updateLogDisplay();
+        }
+
+        function updateLogDisplay() {
+            const logContainer = document.getElementById('log-entries');
+            logContainer.innerHTML = '';
+
+            if (aiResponses.length === 0) {
+                logContainer.innerHTML = '<p>No recording attempts detected.</p>';
+                return;
+            }
+
+            aiResponses.forEach((response, index) => {
+                const logEntry = document.createElement('div');
+                logEntry.innerHTML = `
+                    <strong>Attempt ${index + 1}:</strong> ${new Date(response.timestamp).toLocaleString()}<br>
+                    Type: ${response.type}<br>
+                    Confidence: ${(response.confidence * 100).toFixed(1)}%<br>
+                    Method: ${response.method}<br>
+                    Response: ${response.response}<br><hr>
+                `;
+                logContainer.appendChild(logEntry);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('view-log').addEventListener('click', () => {
+            const logDisplay = document.getElementById('log-display');
+            logDisplay.style.display = logDisplay.style.display === 'none' ? 'block' : 'none';
+            updateLogDisplay();
+        });
+
+        // Initialize AI detection
+        function initAIDetection() {
+            detectScreenRecording();
+            detectRecordingSoftware();
+            detectVideoStream();
+            aiBehavioralAnalysis();
+            loadDetectionLog();
+
+            // Continuous monitoring
+            setInterval(detectScreenRecording, 2000);
+            setInterval(() => {
+                document.getElementById('last-scan').textContent = new Date().toLocaleTimeString();
+            }, 5000);
+        }
+
+        // Start AI detection when page loads
+        window.addEventListener('load', initAIDetection);
+
+        // Prevent recording shortcuts
+        document.addEventListener('keydown', function(event) {
+            if ((event.altKey && event.key === 'PrintScreen') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'R')) {
+                event.preventDefault();
+                triggerAIRecordingResponse();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Lock</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            color: white;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .lock-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .unlock-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-width: 300px;
+        }
+
+        .unlock-form h2 {
+            margin-top: 0;
+            font-size: 2em;
+        }
+
+        .unlock-input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        .unlock-btn {
+            width: 100%;
+            padding: 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .unlock-btn:hover {
+            background: #218838;
+        }
+
+        .lock-timer {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #ffeb3b;
+        }
+
+        .lock-reason {
+            background: rgba(255, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .lock-settings {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+        }
+
+        .setting-group h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+
+        .setting-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-option:last-child {
+            border-bottom: none;
+        }
+
+        .setting-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .setting-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #007bff;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .lock-history {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .emergency-unlock {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .emergency-unlock:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Session Lock</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+            <a href="auto-logout.html">Auto-Logout on Violation</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="lock-status">
+            <h2>Session Lock Status</h2>
+            <div id="current-status">
+                <p><strong>Lock Status:</strong> <span id="lock-state">Unlocked</span></p>
+                <p><strong>Auto-Lock Timer:</strong> <span id="auto-lock-timer">Disabled</span></p>
+                <p><strong>Lock Reason:</strong> <span id="lock-reason-text">None</span></p>
+                <p><strong>Failed Attempts:</strong> <span id="failed-attempts">0</span></p>
+            </div>
+            <div class="lock-controls">
+                <button id="manual-lock-btn">Lock Session Now</button>
+                <button id="unlock-session-btn" style="display: none;">Unlock Session</button>
+            </div>
+        </div>
+        <div class="metric" id="lock-settings">
+            <h2>Lock Settings</h2>
+            <div class="lock-settings">
+                <div class="setting-group">
+                    <h4>Auto-Lock Triggers</h4>
+                    <div class="setting-option">
+                        <span>Inactivity Timeout</span>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="inactivity-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-option">
+                        <span>Security Violations</span>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="violation-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-option">
+                        <span>Parental Control Schedule</span>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="schedule-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <h4>Lock Configuration</h4>
+                    <div class="setting-option">
+                        <span>Inactivity Period: <span id="inactivity-period">30 minutes</span></span>
+                        <input type="range" id="inactivity-slider" min="5" max="120" value="30" step="5">
+                    </div>
+                    <div class="setting-option">
+                        <span>Require Password</span>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="password-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-option">
+                        <span>Biometric Unlock</span>
+                        <label class="setting-toggle">
+                            <input type="checkbox" id="biometric-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <h4>Security Options</h4>
+                    <div class="setting-option">
+                        <span>Maximum Failed Attempts: <span id="max-attempts">5</span></span>
+                        <input type="range" id="attempts-slider" min="3" max="10" value="5">
+                    </div>
+                    <div class="setting-option">
+                        <span>Lock Duration on Failure: <span id="lock-duration">15 minutes</span></span>
+                        <input type="range" id="duration-slider" min="5" max="60" value="15" step="5">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="lock-triggers">
+            <h2>Lock Triggers & Conditions</h2>
+            <div id="trigger-conditions">
+                <h3>Automatic Lock Conditions:</h3>
+                <div class="feature-item">
+                    <h4>⏰ Inactivity Timeout</h4>
+                    <p>Session locks automatically after period of no activity (configurable 5-120 minutes)</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🚨 Security Violations</h4>
+                    <p>Immediate lock on detection of screenshots, recording, or suspicious activity</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📅 Scheduled Lock</h4>
+                    <p>Automatic lock during restricted hours set by parental controls</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔐 Manual Lock</h4>
+                    <p>Parents or administrators can lock sessions remotely</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⚡ Emergency Lock</h4>
+                    <p>Instant lock triggered by emergency alerts or system issues</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="unlock-methods">
+            <h2>Unlock Methods</h2>
+            <div id="unlock-options">
+                <h3>Available Unlock Methods:</h3>
+                <div class="feature-item">
+                    <h4>🔑 Password Authentication</h4>
+                    <p>Standard password or PIN entry for session unlock</p>
+                </div>
+                <div class="feature-item">
+                    <h4>👆 Biometric Recognition</h4>
+                    <p>Fingerprint, face recognition, or other biometric methods</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📱 Two-Factor Authentication</h4>
+                    <p>SMS code, authenticator app, or hardware token</p>
+                </div>
+                <div class="feature-item">
+                    <h4>👨‍👩‍👧‍👦 Parental Override</h4>
+                    <p>Parents can unlock sessions with master credentials</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⏰ Time-Based Unlock</h4>
+                    <p>Automatic unlock after scheduled time period</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="lock-history">
+            <h2>Lock History</h2>
+            <div id="history-controls">
+                <button id="view-lock-history">View Lock History</button>
+                <button id="clear-lock-history">Clear History</button>
+            </div>
+            <div id="history-display" style="display: none;">
+                <div class="lock-history" id="lock-history-entries">
+                    <!-- History entries will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Session Lock Screen Overlay -->
+    <div id="session-lock-screen" class="lock-screen">
+        <div class="unlock-form">
+            <div class="lock-icon">🔒</div>
+            <h2>Session Locked</h2>
+            <div id="lock-reason-display" class="lock-reason"></div>
+            <div id="lock-timer-display" class="lock-timer"></div>
+            <form id="unlock-form">
+                <input type="password" id="unlock-password" class="unlock-input" placeholder="Enter unlock code" required>
+                <button type="submit" class="unlock-btn">Unlock Session</button>
+            </form>
+            <button id="emergency-unlock" class="emergency-unlock">Emergency Unlock</button>
+        </div>
+    </div>
+
+    <script>
+        let sessionLocked = false;
+        let lockReason = '';
+        let lockTimer = null;
+        let inactivityTimer = null;
+        let failedUnlockAttempts = 0;
+        let lockHistory = [];
+        let autoLockEnabled = true;
+        let inactivityPeriod = 30 * 60 * 1000; // 30 minutes in milliseconds
+
+        // Default unlock password (in real app, this would be secure)
+        const unlockPassword = 'unlock123';
+
+        // Lock session functions
+        function lockSession(reason = 'manual_lock', autoUnlock = false) {
+            if (sessionLocked) return;
+
+            sessionLocked = true;
+            lockReason = reason;
+
+            // Show lock screen
+            document.getElementById('session-lock-screen').style.display = 'flex';
+            document.getElementById('lock-reason-display').textContent = `Reason: ${reason.replace('_', ' ').toUpperCase()}`;
+
+            // Update status
+            document.getElementById('lock-state').textContent = 'Locked';
+            document.getElementById('lock-reason-text').textContent = reason.replace('_', ' ');
+            document.getElementById('manual-lock-btn').style.display = 'none';
+            document.getElementById('unlock-session-btn').style.display = 'inline-block';
+
+            // Disable page interaction
+            document.body.style.pointerEvents = 'none';
+            document.getElementById('session-lock-screen').style.pointerEvents = 'auto';
+
+            // Log the lock event
+            const lockEvent = {
+                timestamp: new Date().toISOString(),
+                type: 'session_locked',
+                reason: reason,
+                autoUnlock: autoUnlock
+            };
+
+            lockHistory.push(lockEvent);
+            localStorage.setItem('lockHistory', JSON.stringify(lockHistory));
+
+            // Start inactivity timer for auto-unlock if enabled
+            if (autoUnlock) {
+                startLockTimer(15 * 60); // 15 minutes auto-unlock
+            }
+
+            // Notify parent (simulated)
+            notifyParentOfLock(reason);
+        }
+
+        function unlockSession() {
+            if (!sessionLocked) return;
+
+            sessionLocked = false;
+
+            // Hide lock screen
+            document.getElementById('session-lock-screen').style.display = 'none';
+
+            // Update status
+            document.getElementById('lock-state').textContent = 'Unlocked';
+            document.getElementById('lock-reason-text').textContent = 'None';
+            document.getElementById('manual-lock-btn').style.display = 'inline-block';
+            document.getElementById('unlock-session-btn').style.display = 'none';
+
+            // Re-enable page interaction
+            document.body.style.pointerEvents = 'auto';
+
+            // Clear timers
+            if (lockTimer) clearInterval(lockTimer);
+
+            // Log unlock event
+            const unlockEvent = {
+                timestamp: new Date().toISOString(),
+                type: 'session_unlocked',
+                method: 'password'
+            };
+
+            lockHistory.push(unlockEvent);
+            localStorage.setItem('lockHistory', JSON.stringify(lockHistory));
+
+            // Reset failed attempts
+            failedUnlockAttempts = 0;
+            document.getElementById('failed-attempts').textContent = '0';
+
+            alert('Session unlocked successfully!');
+        }
+
+        function startInactivityTimer() {
+            if (!autoLockEnabled) return;
+
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                lockSession('inactivity_timeout', true);
+            }, inactivityPeriod);
+        }
+
+        function resetInactivityTimer() {
+            if (sessionLocked) return;
+            startInactivityTimer();
+        }
+
+        function startLockTimer(seconds) {
+            let timeLeft = seconds;
+            const timerDisplay = document.getElementById('lock-timer-display');
+
+            lockTimer = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerDisplay.textContent = `Auto-unlock in: ${minutes}:${secs.toString().padStart(2, '0')}`;
+
+                timeLeft--;
+                if (timeLeft < 0) {
+                    clearInterval(lockTimer);
+                    unlockSession();
+                    alert('Session automatically unlocked due to timeout.');
+                }
+            }, 1000);
+        }
+
+        function notifyParentOfLock(reason) {
+            // Simulate parent notification
+            console.log(`Parent notified: Session locked due to ${reason}`);
+            // In real implementation, this would send notification
+        }
+
+        function loadLockHistory() {
+            lockHistory = JSON.parse(localStorage.getItem('lockHistory')) || [];
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('lock-history-entries');
+            historyContainer.innerHTML = '';
+
+            if (lockHistory.length === 0) {
+                historyContainer.innerHTML = '<p>No lock events recorded.</p>';
+                return;
+            }
+
+            lockHistory.forEach((event, index) => {
+                const entry = document.createElement('div');
+                entry.innerHTML = `
+                    <strong>Event ${index + 1}:</strong> ${new Date(event.timestamp).toLocaleString()}<br>
+                    Type: ${event.type}<br>
+                    Reason: ${event.reason || 'N/A'}<br>
+                    Auto-Unlock: ${event.autoUnlock ? 'Yes' : 'No'}<br><hr>
+                `;
+                historyContainer.appendChild(entry);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('manual-lock-btn').addEventListener('click', () => {
+            lockSession('manual_lock');
+        });
+
+        document.getElementById('unlock-session-btn').addEventListener('click', () => {
+            // For demo, just unlock directly. In real app, would show unlock form
+            unlockSession();
+        });
+
+        document.getElementById('unlock-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const password = document.getElementById('unlock-password').value;
+
+            if (password === unlockPassword) {
+                unlockSession();
+                this.reset();
+            } else {
+                failedUnlockAttempts++;
+                document.getElementById('failed-attempts').textContent = failedUnlockAttempts;
+
+                if (failedUnlockAttempts >= 5) {
+                    alert('Too many failed attempts. Session locked for 15 minutes.');
+                    startLockTimer(15 * 60);
+                } else {
+                    alert(`Incorrect password. ${5 - failedUnlockAttempts} attempts remaining.`);
+                }
+            }
+        });
+
+        document.getElementById('emergency-unlock').addEventListener('click', () => {
+            if (confirm('Emergency unlock will notify parents and administrators. Continue?')) {
+                // Simulate emergency unlock process
+                alert('Emergency unlock initiated. Parents have been notified.');
+                setTimeout(() => {
+                    unlockSession();
+                }, 3000);
+            }
+        });
+
+        document.getElementById('view-lock-history').addEventListener('click', () => {
+            const historyDisplay = document.getElementById('history-display');
+            historyDisplay.style.display = historyDisplay.style.display === 'none' ? 'block' : 'none';
+            updateHistoryDisplay();
+        });
+
+        document.getElementById('clear-lock-history').addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear the lock history? This action cannot be undone.')) {
+                lockHistory = [];
+                localStorage.removeItem('lockHistory');
+                updateHistoryDisplay();
+                alert('Lock history cleared.');
+            }
+        });
+
+        // Settings event listeners
+        document.getElementById('inactivity-toggle').addEventListener('change', function() {
+            autoLockEnabled = this.checked;
+            localStorage.setItem('autoLockEnabled', autoLockEnabled);
+            if (autoLockEnabled) {
+                startInactivityTimer();
+            } else {
+                clearTimeout(inactivityTimer);
+            }
+        });
+
+        document.getElementById('inactivity-slider').addEventListener('input', function() {
+            inactivityPeriod = this.value * 60 * 1000; // Convert minutes to milliseconds
+            document.getElementById('inactivity-period').textContent = this.value + ' minutes';
+            localStorage.setItem('inactivityPeriod', inactivityPeriod);
+            resetInactivityTimer();
+        });
+
+        document.getElementById('attempts-slider').addEventListener('input', function() {
+            document.getElementById('max-attempts').textContent = this.value;
+            localStorage.setItem('maxAttempts', this.value);
+        });
+
+        document.getElementById('duration-slider').addEventListener('input', function() {
+            document.getElementById('lock-duration').textContent = this.value + ' minutes';
+            localStorage.setItem('lockDuration', this.value);
+        });
+
+        // Activity monitoring for inactivity timer
+        ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(event => {
+            document.addEventListener(event, resetInactivityTimer, true);
+        });
+
+        // Load settings from localStorage
+        function loadSettings() {
+            autoLockEnabled = localStorage.getItem('autoLockEnabled') !== 'false';
+            inactivityPeriod = parseInt(localStorage.getItem('inactivityPeriod')) || 30 * 60 * 1000;
+
+            document.getElementById('inactivity-toggle').checked = autoLockEnabled;
+            document.getElementById('inactivity-slider').value = inactivityPeriod / (60 * 1000);
+            document.getElementById('inactivity-period').textContent = (inactivityPeriod / (60 * 1000)) + ' minutes';
+
+            const maxAttempts = localStorage.getItem('maxAttempts') || 5;
+            document.getElementById('attempts-slider').value = maxAttempts;
+            document.getElementById('max-attempts').textContent = maxAttempts;
+
+            const lockDuration = localStorage.getItem('lockDuration') || 15;
+            document.getElementById('duration-slider').value = lockDuration;
+            document.getElementById('lock-duration').textContent = lockDuration + ' minutes';
+        }
+
+        // Initialize
+        loadSettings();
+        loadLockHistory();
+        startInactivityTimer();
+
+        // Demo: Add a button to test locking
+        const testLockBtn = document.createElement('button');
+        testLockBtn.textContent = 'Test Session Lock (Demo)';
+        testLockBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px; background: #ff4444; color: white; border: none; border-radius: 5px; cursor: pointer;';
+        testLockBtn.addEventListener('click', () => {
+            lockSession('demo_test');
+        });
+        document.body.appendChild(testLockBtn);
+    </script>
+</body>
+</html>

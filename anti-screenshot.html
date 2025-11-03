@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Screenshot Warning</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 2em;
+            text-align: center;
+            animation: flash 0.5s infinite alternate;
+        }
+
+        @keyframes flash {
+            from { background: rgba(255, 0, 0, 0.9); }
+            to { background: rgba(255, 0, 0, 1); }
+        }
+
+        .screenshot-detected {
+            background: linear-gradient(45deg, #ff0000, #ff4444);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        .anti-screenshot-notice {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .anti-screenshot-notice h3 {
+            color: #d32f2f;
+            margin-top: 0;
+        }
+
+        .anti-screenshot-notice p {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .warning-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Anti-Screenshot Warning</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="anti-screenshot-info">
+            <h2>Anti-Screenshot Protection</h2>
+            <div class="anti-screenshot-notice">
+                <div class="warning-icon">🚫📸</div>
+                <h3>Screenshot Detection Active</h3>
+                <p>This page is protected against unauthorized screenshots and screen recording. Attempting to capture this content may trigger security measures and result in account restrictions.</p>
+            </div>
+            <div id="detection-status">
+                <p><strong>Detection Status:</strong> <span id="status-text">Monitoring Active</span></p>
+                <p><strong>Last Check:</strong> <span id="last-check">Just now</span></p>
+                <p><strong>Protection Level:</strong> <span id="protection-level">High</span></p>
+            </div>
+        </div>
+        <div class="metric" id="screenshot-prevention">
+            <h2>Screenshot Prevention Features</h2>
+            <div id="prevention-features">
+                <div class="feature-item">
+                    <h4>🔍 Real-time Monitoring</h4>
+                    <p>Continuously monitors for screenshot attempts using advanced detection methods.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⚡ Instant Response</h4>
+                    <p>Triggers immediate visual warnings and security alerts when screenshots are detected.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🛡️ Content Protection</h4>
+                    <p>Protects sensitive information from being captured or shared without authorization.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📊 Activity Logging</h4>
+                    <p>Logs all screenshot attempts for security review and compliance monitoring.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🚨 Alert System</h4>
+                    <p>Notifies administrators and parents of unauthorized capture attempts.</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🔒 Access Control</h4>
+                    <p>Restricts access to protected content based on user permissions and behavior.</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="detection-methods">
+            <h2>Detection Methods</h2>
+            <div id="methods-list">
+                <h3>How Screenshot Detection Works:</h3>
+                <ul>
+                    <li><strong>Browser API Monitoring:</strong> Detects print screen key presses and clipboard changes</li>
+                    <li><strong>Visibility API:</strong> Monitors page visibility changes that occur during screenshots</li>
+                    <li><strong>Canvas Fingerprinting:</strong> Tracks canvas rendering changes</li>
+                    <li><strong>Event Listening:</strong> Captures keyboard and mouse events associated with capture tools</li>
+                    <li><strong>Performance Monitoring:</strong> Detects unusual performance patterns during capture attempts</li>
+                    <li><strong>Screen Resolution Changes:</strong> Monitors for resolution changes that occur during recording</li>
+                </ul>
+                <p><em>Note: While these methods provide strong protection, they work best in modern browsers with JavaScript enabled.</em></p>
+            </div>
+        </div>
+        <div class="metric" id="consequences">
+            <h2>Consequences of Screenshot Attempts</h2>
+            <div id="consequences-list">
+                <h3>What Happens When Screenshots Are Detected:</h3>
+                <ul>
+                    <li><strong>Immediate Warning:</strong> Visual alert appears on screen</li>
+                    <li><strong>Activity Logging:</strong> Incident is recorded in security logs</li>
+                    <li><strong>Account Flagging:</strong> Account may be flagged for review</li>
+                    <li><strong>Access Restrictions:</strong> Temporary restrictions on certain features</li>
+                    <li><strong>Parent Notification:</strong> Parents are notified of the attempt</li>
+                    <li><strong>Security Review:</strong> Manual review may be triggered for repeated attempts</li>
+                </ul>
+                <div class="anti-screenshot-notice">
+                    <p><strong>⚠️ Important:</strong> Multiple violations may result in permanent account suspension. This protection ensures academic integrity and prevents cheating.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Warning Overlay -->
+    <div id="screenshot-warning" class="warning-overlay">
+        <div>
+            <h2>🚫 SCREENSHOT DETECTED!</h2>
+            <p>This action has been logged and reported.</p>
+            <p>Further attempts may result in account restrictions.</p>
+        </div>
+    </div>
+
+    <script>
+        let screenshotAttempts = 0;
+        let lastScreenshotTime = 0;
+        let detectionActive = true;
+
+        // Screenshot detection functions
+        function detectPrintScreen() {
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'PrintScreen' || (event.ctrlKey && event.key === 'p')) {
+                    triggerScreenshotWarning();
+                }
+            });
+        }
+
+        function detectClipboardChange() {
+            document.addEventListener('paste', function(event) {
+                // Check if paste contains image data (potential screenshot)
+                const items = event.clipboardData.items;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf('image') !== -1) {
+                        triggerScreenshotWarning();
+                        break;
+                    }
+                }
+            });
+        }
+
+        function detectVisibilityChange() {
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    // Page became hidden - could be screenshot attempt
+                    setTimeout(() => {
+                        if (document.hidden) {
+                            triggerScreenshotWarning();
+                        }
+                    }, 100);
+                }
+            });
+        }
+
+        function detectCanvasManipulation() {
+            // Monitor for canvas fingerprinting attempts
+            const originalToDataURL = HTMLCanvasElement.prototype.toDataURL;
+            HTMLCanvasElement.prototype.toDataURL = function() {
+                triggerScreenshotWarning();
+                return originalToDataURL.apply(this, arguments);
+            };
+        }
+
+        function triggerScreenshotWarning() {
+            if (!detectionActive) return;
+
+            const now = Date.now();
+            if (now - lastScreenshotTime < 1000) return; // Prevent spam
+            lastScreenshotTime = now;
+
+            screenshotAttempts++;
+            localStorage.setItem('screenshotAttempts', screenshotAttempts);
+
+            // Show warning overlay
+            const warning = document.getElementById('screenshot-warning');
+            warning.style.display = 'flex';
+
+            // Add screenshot detected class to body
+            document.body.classList.add('screenshot-detected');
+
+            // Log the attempt
+            const attemptLog = {
+                timestamp: new Date().toISOString(),
+                attemptNumber: screenshotAttempts,
+                userAgent: navigator.userAgent,
+                url: window.location.href
+            };
+
+            const existingLogs = JSON.parse(localStorage.getItem('screenshotLogs')) || [];
+            existingLogs.push(attemptLog);
+            localStorage.setItem('screenshotLogs', JSON.stringify(existingLogs));
+
+            // Update status
+            document.getElementById('status-text').textContent = 'Screenshot Detected!';
+            document.getElementById('last-check').textContent = new Date().toLocaleTimeString();
+
+            // Hide warning after 3 seconds
+            setTimeout(() => {
+                warning.style.display = 'none';
+                document.body.classList.remove('screenshot-detected');
+                document.getElementById('status-text').textContent = 'Monitoring Active';
+            }, 3000);
+
+            // Alert for multiple attempts
+            if (screenshotAttempts >= 3) {
+                alert('Multiple screenshot attempts detected. This activity has been reported to administrators.');
+            }
+        }
+
+        function loadDetectionHistory() {
+            screenshotAttempts = parseInt(localStorage.getItem('screenshotAttempts')) || 0;
+            const logs = JSON.parse(localStorage.getItem('screenshotLogs')) || [];
+
+            // Update display
+            document.getElementById('status-text').textContent = 'Monitoring Active';
+            document.getElementById('last-check').textContent = logs.length > 0 ?
+                new Date(logs[logs.length - 1].timestamp).toLocaleString() : 'Never';
+
+            if (screenshotAttempts > 0) {
+                const historyDiv = document.createElement('div');
+                historyDiv.innerHTML = `<p><strong>Total Attempts:</strong> ${screenshotAttempts}</p>`;
+                document.getElementById('detection-status').appendChild(historyDiv);
+            }
+        }
+
+        function disableRightClick() {
+            document.addEventListener('contextmenu', function(event) {
+                event.preventDefault();
+                triggerScreenshotWarning();
+            });
+        }
+
+        // Initialize detection
+        function initAntiScreenshot() {
+            detectPrintScreen();
+            detectClipboardChange();
+            detectVisibilityChange();
+            detectCanvasManipulation();
+            disableRightClick();
+            loadDetectionHistory();
+
+            // Periodic status update
+            setInterval(() => {
+                document.getElementById('last-check').textContent = new Date().toLocaleTimeString();
+            }, 30000); // Update every 30 seconds
+        }
+
+        // Start detection when page loads
+        window.addEventListener('load', initAntiScreenshot);
+
+        // Prevent developer tools
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F12' || (event.ctrlKey && event.shiftKey && event.key === 'I') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'J') ||
+                (event.ctrlKey && event.shiftKey && event.key === 'C')) {
+                event.preventDefault();
+                triggerScreenshotWarning();
+            }
+        });
+    </script>
+</body>
+</html>

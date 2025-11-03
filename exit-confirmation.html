@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exit Confirmation</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .exit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .exit-dialog {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .exit-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #dc3545;
+        }
+
+        .exit-dialog h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 2em;
+        }
+
+        .exit-message {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .exit-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .exit-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .exit-btn.cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .exit-btn.cancel:hover {
+            background: #5a6268;
+        }
+
+        .exit-btn.confirm {
+            background: #dc3545;
+            color: white;
+        }
+
+        .exit-btn.confirm:hover {
+            background: #c82333;
+        }
+
+        .exit-stats {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .stat-value {
+            color: #007bff;
+        }
+
+        .exit-reasons {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .reason-option {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .reason-option:hover {
+            background: #e9ecef;
+        }
+
+        .reason-option input {
+            margin-right: 10px;
+        }
+
+        .reason-option label {
+            cursor: pointer;
+            flex-grow: 1;
+        }
+
+        .feedback-textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        .exit-shortcuts {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .progress-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .progress-warning h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Exit Confirmation</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+            <a href="auto-logout.html">Auto-Logout on Violation</a>
+            <a href="session-lock.html">Session Lock</a>
+            <a href="app-backup.html">App Backup / Cloud Sync</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="exit-overview">
+            <h2>Exit Confirmation Settings</h2>
+            <p>Configure how the app behaves when users attempt to exit or close the application.</p>
+            <div class="exit-settings">
+                <div class="setting-group">
+                    <h3>Exit Confirmation Triggers</h3>
+                    <div class="feature-item">
+                        <h4>🖱️ Close Button Click</h4>
+                        <p>Show confirmation when user clicks the close button</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>⌨️ Keyboard Shortcuts</h4>
+                        <p>Show confirmation for Alt+F4, Ctrl+W, etc.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>📱 Mobile Back Button</h4>
+                        <p>Show confirmation when pressing back on mobile</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>⏰ Inactivity Timeout</h4>
+                        <p>Show confirmation after period of inactivity</p>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <h3>Exit Behavior Options</h3>
+                    <div class="feature-item">
+                        <h4>💾 Auto-Save Progress</h4>
+                        <p>Automatically save current session before exit</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>☁️ Sync Data</h4>
+                        <p>Sync unsaved data to cloud before exit</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>📊 Send Analytics</h4>
+                        <p>Send usage statistics before exit</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>👨‍👩‍👧‍👦 Notify Parents</h4>
+                        <p>Send exit notification to parents/guardians</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="exit-statistics">
+            <h2>Exit Statistics</h2>
+            <div id="exit-stats-display">
+                <p><strong>Total Exits:</strong> <span id="total-exits">0</span></p>
+                <p><strong>Confirmed Exits:</strong> <span id="confirmed-exits">0</span></p>
+                <p><strong>Cancelled Exits:</strong> <span id="cancelled-exits">0</span></p>
+                <p><strong>Average Session Time:</strong> <span id="avg-session-time">0 minutes</span></p>
+                <p><strong>Most Common Exit Reason:</strong> <span id="common-reason">None</span></p>
+            </div>
+        </div>
+        <div class="metric" id="exit-reasons">
+            <h2>Common Exit Reasons</h2>
+            <div id="reasons-list">
+                <div class="feature-item">
+                    <h4>✅ Finished Studying</h4>
+                    <p>User completed their study session</p>
+                </div>
+                <div class="feature-item">
+                    <h4>⏰ Time Up</h4>
+                    <p>Scheduled study time ended</p>
+                </div>
+                <div class="feature-item">
+                    <h4>😴 Tired/Break Needed</h4>
+                    <p>User needs a break or is tired</p>
+                </div>
+                <div class="feature-item">
+                    <h4>📚 Different Task</h4>
+                    <p>Switching to different study material</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🚪 Emergency Exit</h4>
+                    <p>Urgent situation requiring immediate exit</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Exit Confirmation Modal -->
+    <div id="exit-confirmation-modal" class="exit-modal" style="display: none;">
+        <div class="exit-dialog">
+            <div class="exit-icon">🚪</div>
+            <h2>Exit StudyBolt?</h2>
+            <div class="exit-message">
+                Are you sure you want to exit? Your current progress will be saved automatically.
+            </div>
+            <div class="progress-warning">
+                <h4>⚠️ Unsaved Progress Warning</h4>
+                <p>You have unsaved changes that will be lost if you exit now. Consider saving your work first.</p>
+            </div>
+            <div class="exit-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Session Time:</span>
+                    <span class="stat-value" id="session-time">25 minutes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Points Earned:</span>
+                    <span class="stat-value" id="points-earned">45</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Streak Maintained:</span>
+                    <span class="stat-value" id="streak-status">Yes</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Data Synced:</span>
+                    <span class="stat-value" id="sync-status">Pending</span>
+                </div>
+            </div>
+            <div class="exit-reasons">
+                <h4>Why are you exiting? (Optional)</h4>
+                <div class="reason-option">
+                    <input type="radio" id="reason-finished" name="exit-reason" value="finished">
+                    <label for="reason-finished">✅ Finished studying for today</label>
+                </div>
+                <div class="reason-option">
+                    <input type="radio" id="reason-break" name="exit-reason" value="break">
+                    <label for="reason-break">😴 Need a break</label>
+                </div>
+                <div class="reason-option">
+                    <input type="radio" id="reason-time" name="exit-reason" value="time">
+                    <label for="reason-time">⏰ Time's up</label>
+                </div>
+                <div class="reason-option">
+                    <input type="radio" id="reason-other" name="exit-reason" value="other">
+                    <label for="reason-other">📝 Other reason</label>
+                </div>
+                <textarea id="exit-feedback" class="feedback-textarea" placeholder="Tell us why you're exiting (optional feedback)..."></textarea>
+            </div>
+            <div class="exit-shortcuts">
+                <strong>Keyboard Shortcuts:</strong><br>
+                • Press Enter to confirm exit<br>
+                • Press Escape to cancel<br>
+                • Press S to save and exit
+            </div>
+            <div class="exit-options">
+                <button class="exit-btn cancel" id="cancel-exit">Stay & Continue</button>
+                <button class="exit-btn confirm" id="confirm-exit">Exit Application</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sessionStartTime = Date.now();
+        let exitStats = {
+            totalExits: 0,
+            confirmedExits: 0,
+            cancelledExits: 0,
+            totalSessionTime: 0,
+            exitReasons: {}
+        };
+
+        // Load stats from localStorage
+        function loadExitStats() {
+            const saved = localStorage.getItem('exitStats');
+            if (saved) {
+                exitStats = JSON.parse(saved);
+                updateStatsDisplay();
+            }
+        }
+
+        function saveExitStats() {
+            localStorage.setItem('exitStats', JSON.stringify(exitStats));
+        }
+
+        function updateStatsDisplay() {
+            document.getElementById('total-exits').textContent = exitStats.totalExits;
+            document.getElementById('confirmed-exits').textContent = exitStats.confirmedExits;
+            document.getElementById('cancelled-exits').textContent = exitStats.cancelledExits;
+
+            const avgTime = exitStats.totalExits > 0 ? Math.round(exitStats.totalSessionTime / exitStats.totalExits) : 0;
+            document.getElementById('avg-session-time').textContent = avgTime + ' minutes';
+
+            const commonReason = Object.keys(exitStats.exitReasons).reduce((a, b) =>
+                exitStats.exitReasons[a] > exitStats.exitReasons[b] ? a : b, 'None');
+            document.getElementById('common-reason').textContent = commonReason;
+        }
+
+        function showExitConfirmation() {
+            exitStats.totalExits++;
+            saveExitStats();
+            updateStatsDisplay();
+
+            // Update session stats in modal
+            const sessionTime = Math.round((Date.now() - sessionStartTime) / 60000); // minutes
+            document.getElementById('session-time').textContent = sessionTime + ' minutes';
+
+            const pointsEarned = Math.floor(Math.random() * 50) + 10; // Simulate
+            document.getElementById('points-earned').textContent = pointsEarned;
+
+            document.getElementById('streak-status').textContent = 'Yes'; // Simulate
+            document.getElementById('sync-status').textContent = 'In Progress';
+
+            document.getElementById('exit-confirmation-modal').style.display = 'flex';
+        }
+
+        function hideExitConfirmation() {
+            document.getElementById('exit-confirmation-modal').style.display = 'none';
+            exitStats.cancelledExits++;
+            saveExitStats();
+            updateStatsDisplay();
+        }
+
+        function confirmExit() {
+            const selectedReason = document.querySelector('input[name="exit-reason"]:checked');
+            const reason = selectedReason ? selectedReason.value : 'not_specified';
+            const feedback = document.getElementById('exit-feedback').value;
+
+            exitStats.confirmedExits++;
+            exitStats.exitReasons[reason] = (exitStats.exitReasons[reason] || 0) + 1;
+            exitStats.totalSessionTime += Math.round((Date.now() - sessionStartTime) / 60000);
+
+            saveExitStats();
+            updateStatsDisplay();
+
+            // Simulate exit process
+            alert('Thank you for using StudyBolt! Your session has been saved and synced.');
+
+            // In real app, this would close the application
+            // For demo, just hide the modal
+            document.getElementById('exit-confirmation-modal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('cancel-exit').addEventListener('click', hideExitConfirmation);
+        document.getElementById('confirm-exit').addEventListener('click', confirmExit);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (document.getElementById('exit-confirmation-modal').style.display === 'flex') {
+                if (event.key === 'Enter') {
+                    confirmExit();
+                } else if (event.key === 'Escape') {
+                    hideExitConfirmation();
+                } else if (event.key === 's' || event.key === 'S') {
+                    // Save and exit
+                    confirmExit();
+                }
+            }
+        });
+
+        // Simulate exit trigger (in real app, this would be on window close, etc.)
+        const testExitBtn = document.createElement('button');
+        testExitBtn.textContent = 'Test Exit Confirmation (Demo)';
+        testExitBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px; background: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;';
+        testExitBtn.addEventListener('click', showExitConfirmation);
+        document.body.appendChild(testExitBtn);
+
+        // Prevent accidental navigation away
+        window.addEventListener('beforeunload', function(event) {
+            // In real app, show confirmation here
+            // For demo, we'll use the test button
+        });
+
+        // Initialize
+        loadExitStats();
+    </script>
+</body>
+</html>

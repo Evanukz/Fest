@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device & Camera Checkup</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>Device & Camera Checkup</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="device-info">
+            <h2>Device Information</h2>
+            <div id="device-details">
+                <p><strong>Browser:</strong> <span id="browser-info">Detecting...</span></p>
+                <p><strong>Operating System:</strong> <span id="os-info">Detecting...</span></p>
+                <p><strong>Screen Resolution:</strong> <span id="screen-info">Detecting...</span></p>
+                <p><strong>Device Type:</strong> <span id="device-type">Detecting...</span></p>
+                <p><strong>Touch Support:</strong> <span id="touch-support">Detecting...</span></p>
+                <p><strong>WebRTC Support:</strong> <span id="webrtc-support">Detecting...</span></p>
+                <p><strong>WebGL Support:</strong> <span id="webgl-support">Detecting...</span></p>
+            </div>
+        </div>
+        <div class="metric" id="camera-check">
+            <h2>Camera Checkup</h2>
+            <div id="camera-controls">
+                <button id="start-camera">Start Camera Test</button>
+                <button id="stop-camera" style="display: none;">Stop Camera</button>
+                <button id="take-photo">Take Photo</button>
+                <button id="switch-camera" style="display: none;">Switch Camera</button>
+            </div>
+            <div id="camera-status">
+                <p>Status: <span id="camera-status-text">Not started</span></p>
+            </div>
+            <video id="camera-feed" autoplay playsinline style="display: none; width: 100%; max-width: 400px;"></video>
+            <canvas id="photo-canvas" style="display: none; width: 100%; max-width: 400px;"></canvas>
+        </div>
+        <div class="metric" id="microphone-check">
+            <h2>Microphone Checkup</h2>
+            <div id="mic-controls">
+                <button id="start-mic">Start Microphone Test</button>
+                <button id="stop-mic" style="display: none;">Stop Microphone</button>
+            </div>
+            <div id="mic-status">
+                <p>Status: <span id="mic-status-text">Not started</span></p>
+            </div>
+            <div id="audio-visualizer" style="display: none;">
+                <canvas id="audio-canvas" width="400" height="100"></canvas>
+                <p>Volume Level: <span id="volume-level">0</span></p>
+            </div>
+        </div>
+        <div class="metric" id="network-check">
+            <h2>Network Checkup</h2>
+            <div id="network-controls">
+                <button id="test-speed">Test Connection Speed</button>
+                <button id="test-latency">Test Latency</button>
+            </div>
+            <div id="network-results">
+                <p>Download Speed: <span id="download-speed">Not tested</span></p>
+                <p>Upload Speed: <span id="upload-speed">Not tested</span></p>
+                <p>Latency: <span id="latency">Not tested</span></p>
+                <p>Connection Type: <span id="connection-type">Detecting...</span></p>
+            </div>
+        </div>
+        <div class="metric" id="performance-check">
+            <h2>Performance Checkup</h2>
+            <div id="perf-controls">
+                <button id="run-performance-test">Run Performance Test</button>
+            </div>
+            <div id="perf-results">
+                <p>CPU Performance: <span id="cpu-perf">Not tested</span></p>
+                <p>Memory Usage: <span id="memory-usage">Not tested</span></p>
+                <p>Render Performance: <span id="render-perf">Not tested</span></p>
+                <p>Overall Score: <span id="overall-score">Not tested</span></p>
+            </div>
+        </div>
+        <div class="metric" id="checkup-report">
+            <h2>Checkup Report</h2>
+            <div id="report-controls">
+                <button id="generate-report">Generate Full Report</button>
+            </div>
+            <div id="report-display" style="display: none;">
+                <!-- Report will be displayed here -->
+            </div>
+        </div>
+    </main>
+    <script>
+        let cameraStream = null;
+        let micStream = null;
+        let audioContext = null;
+        let analyser = null;
+        let animationId = null;
+
+        // Device Information Detection
+        function detectDeviceInfo() {
+            // Browser detection
+            const userAgent = navigator.userAgent;
+            let browser = 'Unknown';
+            if (userAgent.includes('Chrome')) browser = 'Chrome';
+            else if (userAgent.includes('Firefox')) browser = 'Firefox';
+            else if (userAgent.includes('Safari')) browser = 'Safari';
+            else if (userAgent.includes('Edge')) browser = 'Edge';
+            document.getElementById('browser-info').textContent = browser;
+
+            // OS detection
+            let os = 'Unknown';
+            if (userAgent.includes('Windows')) os = 'Windows';
+            else if (userAgent.includes('Mac')) os = 'macOS';
+            else if (userAgent.includes('Linux')) os = 'Linux';
+            else if (userAgent.includes('Android')) os = 'Android';
+            else if (userAgent.includes('iOS')) os = 'iOS';
+            document.getElementById('os-info').textContent = os;
+
+            // Screen resolution
+            document.getElementById('screen-info').textContent = `${screen.width}x${screen.height}`;
+
+            // Device type
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+            document.getElementById('device-type').textContent = isMobile ? 'Mobile' : 'Desktop';
+
+            // Touch support
+            document.getElementById('touch-support').textContent = 'ontouchstart' in window ? 'Yes' : 'No';
+
+            // WebRTC support
+            document.getElementById('webrtc-support').textContent = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? 'Yes' : 'No';
+
+            // WebGL support
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                document.getElementById('webgl-support').textContent = gl ? 'Yes' : 'No';
+            } catch (e) {
+                document.getElementById('webgl-support').textContent = 'No';
+            }
+
+            // Connection type
+            if ('connection' in navigator) {
+                document.getElementById('connection-type').textContent = navigator.connection.effectiveType || 'Unknown';
+            } else {
+                document.getElementById('connection-type').textContent = 'Not supported';
+            }
+        }
+
+        // Camera Functions
+        async function startCamera() {
+            try {
+                const constraints = { video: true };
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('camera-feed');
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                document.getElementById('camera-status-text').textContent = 'Active';
+                document.getElementById('start-camera').style.display = 'none';
+                document.getElementById('stop-camera').style.display = 'inline';
+                document.getElementById('take-photo').style.display = 'inline';
+                if (cameraStream.getVideoTracks().length > 1) {
+                    document.getElementById('switch-camera').style.display = 'inline';
+                }
+            } catch (error) {
+                document.getElementById('camera-status-text').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            document.getElementById('camera-feed').style.display = 'none';
+            document.getElementById('photo-canvas').style.display = 'none';
+            document.getElementById('camera-status-text').textContent = 'Stopped';
+            document.getElementById('start-camera').style.display = 'inline';
+            document.getElementById('stop-camera').style.display = 'none';
+            document.getElementById('take-photo').style.display = 'none';
+            document.getElementById('switch-camera').style.display = 'none';
+        }
+
+        function takePhoto() {
+            const video = document.getElementById('camera-feed');
+            const canvas = document.getElementById('photo-canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.style.display = 'block';
+            alert('Photo taken! Check the canvas below the video feed.');
+        }
+
+        // Microphone Functions
+        async function startMicrophone() {
+            try {
+                const constraints = { audio: true };
+                micStream = await navigator.mediaDevices.getUserMedia(constraints);
+                document.getElementById('mic-status-text').textContent = 'Active';
+                document.getElementById('start-mic').style.display = 'none';
+                document.getElementById('stop-mic').style.display = 'inline';
+                document.getElementById('audio-visualizer').style.display = 'block';
+
+                // Set up audio analysis
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                const microphone = audioContext.createMediaStreamSource(micStream);
+                microphone.connect(analyser);
+                analyser.fftSize = 256;
+
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+
+                const canvas = document.getElementById('audio-canvas');
+                const canvasCtx = canvas.getContext('2d');
+
+                function draw() {
+                    analyser.getByteFrequencyData(dataArray);
+
+                    canvasCtx.fillStyle = '#f4f4f4';
+                    canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+                    canvasCtx.fillStyle = '#007bff';
+                    const barWidth = (canvas.width / bufferLength) * 2.5;
+                    let barHeight;
+                    let x = 0;
+
+                    for (let i = 0; i < bufferLength; i++) {
+                        barHeight = (dataArray[i] / 255) * canvas.height;
+                        canvasCtx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                        x += barWidth + 1;
+                    }
+
+                    // Calculate volume level
+                    const volume = dataArray.reduce((a, b) => a + b) / bufferLength;
+                    document.getElementById('volume-level').textContent = Math.round(volume);
+
+                    animationId = requestAnimationFrame(draw);
+                }
+
+                draw();
+            } catch (error) {
+                document.getElementById('mic-status-text').textContent = 'Error: ' + error.message;
+            }
+        }
+
+        function stopMicrophone() {
+            if (micStream) {
+                micStream.getTracks().forEach(track => track.stop());
+                micStream = null;
+            }
+            if (audioContext) {
+                audioContext.close();
+                audioContext = null;
+            }
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            document.getElementById('mic-status-text').textContent = 'Stopped';
+            document.getElementById('start-mic').style.display = 'inline';
+            document.getElementById('stop-mic').style.display = 'none';
+            document.getElementById('audio-visualizer').style.display = 'none';
+        }
+
+        // Network Functions
+        function testLatency() {
+            const startTime = Date.now();
+            fetch(window.location.href, { method: 'HEAD', cache: 'no-cache' })
+                .then(() => {
+                    const latency = Date.now() - startTime;
+                    document.getElementById('latency').textContent = latency + 'ms';
+                })
+                .catch(() => {
+                    document.getElementById('latency').textContent = 'Failed';
+                });
+        }
+
+        // Performance Functions
+        function runPerformanceTest() {
+            // Simple performance test
+            const startTime = performance.now();
+            let result = 0;
+            for (let i = 0; i < 1000000; i++) {
+                result += Math.sin(i) * Math.cos(i);
+            }
+            const endTime = performance.now();
+            const cpuTime = endTime - startTime;
+
+            document.getElementById('cpu-perf').textContent = cpuTime.toFixed(2) + 'ms';
+            document.getElementById('memory-usage').textContent = 'Simulated: ' + Math.floor(Math.random() * 100) + '%';
+            document.getElementById('render-perf').textContent = 'Good';
+
+            const score = Math.max(0, 100 - (cpuTime / 10));
+            document.getElementById('overall-score').textContent = Math.round(score) + '/100';
+        }
+
+        // Report Generation
+        function generateReport() {
+            const report = {
+                timestamp: new Date().toLocaleString(),
+                deviceInfo: {
+                    browser: document.getElementById('browser-info').textContent,
+                    os: document.getElementById('os-info').textContent,
+                    screen: document.getElementById('screen-info').textContent,
+                    deviceType: document.getElementById('device-type').textContent,
+                    touchSupport: document.getElementById('touch-support').textContent,
+                    webRTC: document.getElementById('webrtc-support').textContent,
+                    webGL: document.getElementById('webgl-support').textContent
+                },
+                cameraStatus: document.getElementById('camera-status-text').textContent,
+                micStatus: document.getElementById('mic-status-text').textContent,
+                network: {
+                    download: document.getElementById('download-speed').textContent,
+                    upload: document.getElementById('upload-speed').textContent,
+                    latency: document.getElementById('latency').textContent,
+                    connectionType: document.getElementById('connection-type').textContent
+                },
+                performance: {
+                    cpu: document.getElementById('cpu-perf').textContent,
+                    memory: document.getElementById('memory-usage').textContent,
+                    render: document.getElementById('render-perf').textContent,
+                    overall: document.getElementById('overall-score').textContent
+                }
+            };
+
+            const reportHTML = `
+                <div class="checkup-report">
+                    <h3>Device & Camera Checkup Report</h3>
+                    <p><strong>Generated:</strong> ${report.timestamp}</p>
+
+                    <h4>Device Information</h4>
+                    <ul>
+                        <li>Browser: ${report.deviceInfo.browser}</li>
+                        <li>Operating System: ${report.deviceInfo.os}</li>
+                        <li>Screen Resolution: ${report.deviceInfo.screen}</li>
+                        <li>Device Type: ${report.deviceInfo.deviceType}</li>
+                        <li>Touch Support: ${report.deviceInfo.touchSupport}</li>
+                        <li>WebRTC Support: ${report.deviceInfo.webRTC}</li>
+                        <li>WebGL Support: ${report.deviceInfo.webGL}</li>
+                    </ul>
+
+                    <h4>Hardware Tests</h4>
+                    <ul>
+                        <li>Camera Status: ${report.cameraStatus}</li>
+                        <li>Microphone Status: ${report.micStatus}</li>
+                    </ul>
+
+                    <h4>Network Performance</h4>
+                    <ul>
+                        <li>Download Speed: ${report.network.download}</li>
+                        <li>Upload Speed: ${report.network.upload}</li>
+                        <li>Latency: ${report.network.latency}</li>
+                        <li>Connection Type: ${report.network.connectionType}</li>
+                    </ul>
+
+                    <h4>Performance Metrics</h4>
+                    <ul>
+                        <li>CPU Performance: ${report.performance.cpu}</li>
+                        <li>Memory Usage: ${report.performance.memory}</li>
+                        <li>Render Performance: ${report.performance.render}</li>
+                        <li>Overall Score: ${report.performance.overall}</li>
+                    </ul>
+
+                    <h4>Recommendations</h4>
+                    <ul>
+                        <li>Ensure camera and microphone permissions are granted for full functionality</li>
+                        <li>Check network connection if latency is high</li>
+                        <li>Close unnecessary applications if performance is low</li>
+                        <li>Update browser for best compatibility</li>
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('report-display').innerHTML = reportHTML;
+            document.getElementById('report-display').style.display = 'block';
+        }
+
+        // Event Listeners
+        document.getElementById('start-camera').addEventListener('click', startCamera);
+        document.getElementById('stop-camera').addEventListener('click', stopCamera);
+        document.getElementById('take-photo').addEventListener('click', takePhoto);
+        document.getElementById('start-mic').addEventListener('click', startMicrophone);
+        document.getElementById('stop-mic').addEventListener('click', stopMicrophone);
+        document.getElementById('test-latency').addEventListener('click', testLatency);
+        document.getElementById('run-performance-test').addEventListener('click', runPerformanceTest);
+        document.getElementById('generate-report').addEventListener('click', generateReport);
+
+        // Initialize
+        detectDeviceInfo();
+    </script>
+</body>
+</html>

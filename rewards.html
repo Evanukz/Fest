@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redeem Rewards</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>Redeem Rewards</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="wallet">
+            <h2>Your EduCoins</h2>
+            <div class="wallet-container">
+                <div class="coin-icon">🪙</div>
+                <p id="coin-balance">0</p>
+                <p>EduCoins</p>
+            </div>
+        </div>
+        <div class="metric" id="rewards">
+            <h2>Available Rewards</h2>
+            <div id="rewards-container">
+                <!-- Rewards will be added here dynamically -->
+            </div>
+        </div>
+    </main>
+    <script>
+        let eduCoins = 0;
+
+        // Rewards catalog
+        const rewards = [
+            { name: 'Extra Study Time', cost: 5, description: 'Add 10 minutes to your study session', icon: '⏰' },
+            { name: 'Motivational Quote', cost: 2, description: 'Get a random motivational quote', icon: '💬' },
+            { name: 'Break Reminder', cost: 3, description: 'Set a custom break reminder', icon: '🔔' },
+            { name: 'Achievement Badge', cost: 10, description: 'Unlock a special achievement badge', icon: '🏅' },
+            { name: 'Study Playlist', cost: 7, description: 'Access a curated study playlist', icon: '🎵' },
+            { name: 'Progress Report', cost: 4, description: 'Generate a detailed progress report', icon: '📊' }
+        ];
+
+        function updateWallet() {
+            // Load EduCoins from localStorage
+            eduCoins = parseInt(localStorage.getItem('eduCoins')) || 0;
+            document.getElementById('coin-balance').textContent = eduCoins;
+        }
+
+        function renderRewards() {
+            const rewardsContainer = document.getElementById('rewards-container');
+            rewardsContainer.innerHTML = '';
+
+            rewards.forEach((reward, index) => {
+                const rewardElement = document.createElement('div');
+                rewardElement.className = 'reward-item';
+
+                const icon = document.createElement('div');
+                icon.className = 'reward-icon';
+                icon.textContent = reward.icon;
+
+                const details = document.createElement('div');
+                details.className = 'reward-details';
+
+                const name = document.createElement('h3');
+                name.textContent = reward.name;
+
+                const description = document.createElement('p');
+                description.textContent = reward.description;
+
+                const cost = document.createElement('p');
+                cost.className = 'reward-cost';
+                cost.textContent = `Cost: ${reward.cost} EduCoins`;
+
+                const button = document.createElement('button');
+                button.className = 'redeem-btn';
+                button.textContent = 'Redeem';
+                button.disabled = eduCoins < reward.cost;
+                button.addEventListener('click', () => redeemReward(reward));
+
+                details.appendChild(name);
+                details.appendChild(description);
+                details.appendChild(cost);
+                details.appendChild(button);
+
+                rewardElement.appendChild(icon);
+                rewardElement.appendChild(details);
+
+                rewardsContainer.appendChild(rewardElement);
+            });
+        }
+
+        function redeemReward(reward) {
+            if (eduCoins >= reward.cost) {
+                eduCoins -= reward.cost;
+                localStorage.setItem('eduCoins', eduCoins);
+                updateWallet();
+                renderRewards(); // Re-render to update button states
+
+                // Simulate redeeming the reward
+                alert(`Congratulations! You redeemed "${reward.name}". ${reward.description}`);
+            } else {
+                alert('Not enough EduCoins to redeem this reward.');
+            }
+        }
+
+        // Initial updates
+        updateWallet();
+        renderRewards();
+    </script>
+</body>
+</html>

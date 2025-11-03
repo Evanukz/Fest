@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Logout on Violation</title>
+    <link rel="stylesheet" href="index.css">
+    <style>
+        .logout-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 0, 0.95);
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 2em;
+            text-align: center;
+            animation: urgent-flash 0.3s infinite alternate;
+        }
+
+        @keyframes urgent-flash {
+            from { background: rgba(255, 0, 0, 0.95); }
+            to { background: rgba(255, 0, 0, 1); }
+        }
+
+        .countdown-timer {
+            font-size: 4em;
+            font-weight: bold;
+            color: yellow;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .violation-notice {
+            background: #ffebee;
+            border: 3px solid #f44336;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .violation-notice h3 {
+            color: #c62828;
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+
+        .violation-notice p {
+            color: #333;
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 15px 0;
+        }
+
+        .warning-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .violation-level {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .level-low { background: #fff3cd; color: #856404; }
+        .level-medium { background: #ffeaa7; color: #d68910; }
+        .level-high { background: #f8d7da; color: #721c24; }
+        .level-critical { background: #f5c6cb; color: #721c24; animation: urgent-pulse 0.5s infinite; }
+
+        @keyframes urgent-pulse {
+            0%, 100% { background: #f5c6cb; }
+            50% { background: #f1aeb5; }
+        }
+
+        .logout-settings {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: bold;
+        }
+
+        .setting-value {
+            color: #007bff;
+        }
+
+        .violation-history {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Auto-Logout on Violation</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="auto-logout-info">
+            <h2>Automatic Logout System</h2>
+            <div class="violation-notice">
+                <div class="warning-icon">⏰🚪</div>
+                <h3>Automatic Logout Protection Active</h3>
+                <p>This system automatically logs out users when security violations are detected. The logout process includes a countdown timer and cannot be cancelled once initiated.</p>
+                <div class="violation-level level-low" id="current-level">Current Level: Low Risk</div>
+            </div>
+            <div id="logout-status">
+                <p><strong>System Status:</strong> <span id="system-status">Active & Monitoring</span></p>
+                <p><strong>Violation Threshold:</strong> <span id="violation-threshold">3 attempts</span></p>
+                <p><strong>Countdown Duration:</strong> <span id="countdown-duration">30 seconds</span></p>
+                <p><strong>Current Violations:</strong> <span id="current-violations">0</span></p>
+            </div>
+        </div>
+        <div class="metric" id="logout-settings">
+            <h2>Logout Configuration</h2>
+            <div class="logout-settings">
+                <div class="setting-item">
+                    <span class="setting-label">Violation Types Monitored:</span>
+                    <span class="setting-value">Screenshots, Recording, Suspicious Activity</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Grace Period:</span>
+                    <span class="setting-value">10 seconds warning</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Logout Duration:</span>
+                    <span class="setting-value">30 seconds countdown</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Recovery Options:</span>
+                    <span class="setting-value">Manual re-login required</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Notification:</span>
+                    <span class="setting-value">Parents alerted automatically</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">Data Preservation:</span>
+                    <span class="setting-value">Session data saved before logout</span>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="violation-types">
+            <h2>Violation Types & Responses</h2>
+            <div id="violation-types-list">
+                <h3>Types of Violations That Trigger Auto-Logout:</h3>
+                <div class="feature-item">
+                    <h4>🔴 Critical Violations (Immediate Logout)</h4>
+                    <p>Multiple screenshot attempts, active recording software, unauthorized access patterns</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🟠 High-Risk Violations (30s Countdown)</h4>
+                    <p>Single screenshot detection, clipboard manipulation, developer tool usage</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🟡 Medium-Risk Violations (60s Countdown)</h4>
+                    <p>Suspicious network activity, unusual performance patterns, multiple failed attempts</p>
+                </div>
+                <div class="feature-item">
+                    <h4>🟢 Low-Risk Violations (Warning Only)</h4>
+                    <p>Minor suspicious behavior, first-time detections, borderline activities</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="logout-process">
+            <h2>Logout Process</h2>
+            <div id="process-steps">
+                <h3>What Happens During Auto-Logout:</h3>
+                <ol>
+                    <li><strong>Detection:</strong> Security system detects violation</li>
+                    <li><strong>Warning:</strong> Immediate visual alert with violation details</li>
+                    <li><strong>Countdown:</strong> 30-second countdown begins (cannot be stopped)</li>
+                    <li><strong>Data Save:</strong> Current session data is automatically saved</li>
+                    <li><strong>Notification:</strong> Parents/guardians are notified via email/SMS</li>
+                    <li><strong>Logout:</strong> User session is terminated and redirected to login</li>
+                    <li><strong>Lockout:</strong> Temporary account restrictions may be applied</li>
+                    <li><strong>Review:</strong> Incident logged for administrative review</li>
+                </ol>
+                <div class="violation-notice">
+                    <p><strong>⚠️ Important:</strong> The auto-logout process cannot be interrupted once initiated. Users must wait for the countdown to complete or contact an administrator for assistance.</p>
+                </div>
+            </div>
+        </div>
+        <div class="metric" id="violation-history">
+            <h2>Violation History</h2>
+            <div id="history-controls">
+                <button id="view-history">View Violation History</button>
+                <button id="clear-history">Clear History</button>
+            </div>
+            <div id="history-display" style="display: none;">
+                <div class="violation-history" id="history-entries">
+                    <!-- History entries will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Auto-Logout Warning Overlay -->
+    <div id="logout-warning" class="logout-warning">
+        <div>
+            <h2>🚨 SECURITY VIOLATION DETECTED!</h2>
+            <p>Automatic logout initiated due to security policy violation.</p>
+            <p>Violation: <span id="violation-type">Unauthorized Activity</span></p>
+            <div class="countdown-timer" id="countdown-timer">30</div>
+            <p>System will logout automatically.</p>
+            <p>Contact administrator if this is an error.</p>
+        </div>
+    </div>
+
+    <script>
+        let violationCount = 0;
+        let logoutTimer = null;
+        let countdownInterval = null;
+        let violationHistory = [];
+        let logoutActive = false;
+
+        // Violation detection and auto-logout functions
+        function detectViolation(violationType = 'suspicious_activity', severity = 'medium') {
+            if (logoutActive) return; // Prevent multiple simultaneous logouts
+
+            violationCount++;
+            localStorage.setItem('violationCount', violationCount);
+
+            // Log the violation
+            const violationLog = {
+                timestamp: new Date().toISOString(),
+                type: violationType,
+                severity: severity,
+                count: violationCount,
+                userAgent: navigator.userAgent,
+                url: window.location.href
+            };
+
+            violationHistory.push(violationLog);
+            localStorage.setItem('violationHistory', JSON.stringify(violationHistory));
+
+            // Update UI
+            document.getElementById('current-violations').textContent = violationCount;
+            updateViolationLevel(severity);
+
+            // Determine response based on severity and count
+            if (severity === 'critical' || violationCount >= 3) {
+                initiateAutoLogout(violationType, 30);
+            } else if (severity === 'high' || violationCount >= 2) {
+                initiateAutoLogout(violationType, 30);
+            } else if (severity === 'medium') {
+                initiateAutoLogout(violationType, 60);
+            } else {
+                // Low severity - just warning
+                showViolationWarning(violationType);
+            }
+        }
+
+        function updateViolationLevel(severity) {
+            const levelElement = document.getElementById('current-level');
+            levelElement.className = `violation-level level-${severity}`;
+
+            const levelText = {
+                'low': 'Low Risk',
+                'medium': 'Medium Risk',
+                'high': 'High Risk',
+                'critical': 'Critical Risk'
+            };
+
+            levelElement.textContent = `Current Level: ${levelText[severity]}`;
+        }
+
+        function showViolationWarning(violationType) {
+            const warning = document.getElementById('logout-warning');
+            document.getElementById('violation-type').textContent = violationType.replace('_', ' ').toUpperCase();
+            warning.style.display = 'flex';
+
+            setTimeout(() => {
+                warning.style.display = 'none';
+            }, 5000);
+        }
+
+        function initiateAutoLogout(violationType, countdownSeconds) {
+            logoutActive = true;
+            document.getElementById('system-status').textContent = 'Logout Initiated';
+
+            const warning = document.getElementById('logout-warning');
+            document.getElementById('violation-type').textContent = violationType.replace('_', ' ').toUpperCase();
+            warning.style.display = 'flex';
+
+            const timerElement = document.getElementById('countdown-timer');
+            let timeLeft = countdownSeconds;
+
+            timerElement.textContent = timeLeft;
+
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    executeLogout();
+                }
+            }, 1000);
+
+            // Save session data before logout
+            saveSessionData();
+
+            // Notify parents (simulated)
+            notifyParents(violationType);
+        }
+
+        function saveSessionData() {
+            // Save current session state
+            const sessionData = {
+                timestamp: new Date().toISOString(),
+                violationCount: violationCount,
+                lastActivity: new Date().toISOString(),
+                savedBy: 'auto-logout-system'
+            };
+
+            localStorage.setItem('lastSessionData', JSON.stringify(sessionData));
+            alert('Session data saved. You can recover your progress after re-login.');
+        }
+
+        function notifyParents(violationType) {
+            // Simulate parent notification
+            console.log(`Parent notification sent: Violation detected - ${violationType}`);
+            // In real implementation, this would send email/SMS
+        }
+
+        function executeLogout() {
+            // Clear all session data
+            localStorage.removeItem('eduCoins');
+            localStorage.removeItem('dailyStreak');
+            localStorage.removeItem('lastLogin');
+            localStorage.removeItem('studyPoints');
+
+            // Clear violation data but keep history
+            localStorage.removeItem('violationCount');
+
+            // Show logout message
+            alert('You have been automatically logged out due to security policy violation.\n\nPlease contact an administrator to restore access.');
+
+            // Redirect to login (simulated - in real app would redirect to login page)
+            document.body.innerHTML = `
+                <div style="text-align: center; padding: 50px; font-size: 24px;">
+                    <h1>Logged Out</h1>
+                    <p>You have been automatically logged out due to a security violation.</p>
+                    <p>Please contact your administrator to regain access.</p>
+                    <button onclick="location.reload()" style="padding: 10px 20px; font-size: 18px;">Return to Login</button>
+                </div>
+            `;
+        }
+
+        function loadViolationHistory() {
+            violationHistory = JSON.parse(localStorage.getItem('violationHistory')) || [];
+            violationCount = parseInt(localStorage.getItem('violationCount')) || 0;
+
+            document.getElementById('current-violations').textContent = violationCount;
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyContainer = document.getElementById('history-entries');
+            historyContainer.innerHTML = '';
+
+            if (violationHistory.length === 0) {
+                historyContainer.innerHTML = '<p>No violations recorded.</p>';
+                return;
+            }
+
+            violationHistory.forEach((violation, index) => {
+                const entry = document.createElement('div');
+                entry.innerHTML = `
+                    <strong>Violation ${index + 1}:</strong> ${new Date(violation.timestamp).toLocaleString()}<br>
+                    Type: ${violation.type}<br>
+                    Severity: ${violation.severity}<br>
+                    Count at time: ${violation.count}<br><hr>
+                `;
+                historyContainer.appendChild(entry);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('view-history').addEventListener('click', () => {
+            const historyDisplay = document.getElementById('history-display');
+            historyDisplay.style.display = historyDisplay.style.display === 'none' ? 'block' : 'none';
+            updateHistoryDisplay();
+        });
+
+        document.getElementById('clear-history').addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear the violation history? This action cannot be undone.')) {
+                violationHistory = [];
+                localStorage.removeItem('violationHistory');
+                localStorage.removeItem('violationCount');
+                violationCount = 0;
+                document.getElementById('current-violations').textContent = '0';
+                updateHistoryDisplay();
+                alert('Violation history cleared.');
+            }
+        });
+
+        // Simulate violation detection for demo purposes
+        // In real implementation, this would be triggered by actual security events
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'F12' || (event.ctrlKey && event.shiftKey && event.key === 'I')) {
+                event.preventDefault();
+                detectViolation('developer_tools_access', 'high');
+            }
+        });
+
+        // Add a test button for demonstration
+        const testButton = document.createElement('button');
+        testButton.textContent = 'Test Violation Detection (Demo)';
+        testButton.style.cssText = 'position: fixed; bottom: 20px; right: 20px; padding: 10px; background: #ff4444; color: white; border: none; border-radius: 5px; cursor: pointer;';
+        testButton.addEventListener('click', () => {
+            const violations = ['screenshot_attempt', 'recording_detected', 'suspicious_activity'];
+            const severities = ['low', 'medium', 'high', 'critical'];
+            const randomViolation = violations[Math.floor(Math.random() * violations.length)];
+            const randomSeverity = severities[Math.floor(Math.random() * severities.length)];
+            detectViolation(randomViolation, randomSeverity);
+        });
+        document.body.appendChild(testButton);
+
+        // Initialize
+        loadViolationHistory();
+    </script>
+</body>
+</html>

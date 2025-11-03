@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Problem</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>Report a Problem</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+            <a href="parental-control.html">Parental Control</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="report-form">
+            <h2>Report Problem or Misconduct</h2>
+            <form id="problem-report-form">
+                <div class="form-group">
+                    <label for="report-type">Type of Issue:</label>
+                    <select id="report-type" required>
+                        <option value="">Select Issue Type</option>
+                        <option value="technical">Technical Problem</option>
+                        <option value="misconduct">Misconduct</option>
+                        <option value="content">Inappropriate Content</option>
+                        <option value="bullying">Bullying/Harassment</option>
+                        <option value="privacy">Privacy Concern</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="severity">Severity Level:</label>
+                    <select id="severity" required>
+                        <option value="">Select Severity</option>
+                        <option value="low">Low - Minor issue</option>
+                        <option value="medium">Medium - Affects functionality</option>
+                        <option value="high">High - Critical problem</option>
+                        <option value="urgent">Urgent - Immediate attention needed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" rows="5" placeholder="Please provide detailed description of the problem or misconduct..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="evidence">Evidence/Supporting Information:</label>
+                    <textarea id="evidence" rows="3" placeholder="URLs, screenshots, timestamps, usernames involved, etc."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="contact-info">Contact Information (optional):</label>
+                    <input type="email" id="contact-info" placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <input type="checkbox" id="anonymous" checked>
+                    <label for="anonymous">Submit anonymously</label>
+                </div>
+                <button type="submit" id="submit-report-btn">Submit Report</button>
+            </form>
+        </div>
+        <div class="metric" id="report-guidelines">
+            <h2>Reporting Guidelines</h2>
+            <div id="guidelines-container">
+                <h3>What to Report:</h3>
+                <ul>
+                    <li><strong>Technical Issues:</strong> Bugs, crashes, performance problems</li>
+                    <li><strong>Misconduct:</strong> Cheating, rule violations, inappropriate behavior</li>
+                    <li><strong>Content Issues:</strong> Inappropriate material, spam, misleading information</li>
+                    <li><strong>Safety Concerns:</strong> Bullying, harassment, threats</li>
+                    <li><strong>Privacy Issues:</strong> Data misuse, unauthorized access</li>
+                </ul>
+                <h3>How Reports Are Handled:</h3>
+                <ul>
+                    <li>All reports are reviewed by our moderation team within 24 hours</li>
+                    <li>Serious issues receive immediate attention</li>
+                    <li>You will receive confirmation of report submission</li>
+                    <li>Follow-up may be requested for additional information</li>
+                    <li>Anonymous reports are accepted and treated with equal importance</li>
+                </ul>
+                <h3>Important Notes:</h3>
+                <ul>
+                    <li>Provide as much detail as possible to help us investigate</li>
+                    <li>False reports may result in account restrictions</li>
+                    <li>Emergency situations should be reported to local authorities first</li>
+                </ul>
+            </div>
+        </div>
+        <div class="metric" id="report-status">
+            <h2>Report Status</h2>
+            <div id="status-container">
+                <p>No reports submitted yet.</p>
+                <!-- Report status will be displayed here -->
+            </div>
+        </div>
+    </main>
+    <script>
+        function submitReport(event) {
+            event.preventDefault();
+
+            const reportType = document.getElementById('report-type').value;
+            const severity = document.getElementById('severity').value;
+            const description = document.getElementById('description').value;
+            const evidence = document.getElementById('evidence').value;
+            const contactInfo = document.getElementById('contact-info').value;
+            const anonymous = document.getElementById('anonymous').checked;
+
+            if (!reportType || !severity || !description.trim()) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Create report object
+            const report = {
+                id: Date.now(),
+                type: reportType,
+                severity: severity,
+                description: description.trim(),
+                evidence: evidence.trim(),
+                contactInfo: anonymous ? '' : contactInfo.trim(),
+                anonymous: anonymous,
+                timestamp: new Date().toISOString(),
+                status: 'submitted'
+            };
+
+            // Save report to localStorage (in a real app, this would be sent to server)
+            const existingReports = JSON.parse(localStorage.getItem('submittedReports')) || [];
+            existingReports.push(report);
+            localStorage.setItem('submittedReports', JSON.stringify(existingReports));
+
+            // Reset form
+            document.getElementById('problem-report-form').reset();
+            document.getElementById('anonymous').checked = true;
+
+            // Show confirmation
+            alert('Report submitted successfully! Report ID: ' + report.id + '\n\nWe will review your report within 24 hours.');
+
+            // Update status display
+            displayReportStatus();
+        }
+
+        function displayReportStatus() {
+            const reports = JSON.parse(localStorage.getItem('submittedReports')) || [];
+            const statusContainer = document.getElementById('status-container');
+
+            if (reports.length === 0) {
+                statusContainer.innerHTML = '<p>No reports submitted yet.</p>';
+                return;
+            }
+
+            let statusHTML = '<h3>Your Submitted Reports:</h3>';
+            reports.forEach(report => {
+                const date = new Date(report.timestamp).toLocaleDateString();
+                const time = new Date(report.timestamp).toLocaleTimeString();
+                statusHTML += `
+                    <div class="report-item">
+                        <p><strong>Report ID:</strong> ${report.id}</p>
+                        <p><strong>Type:</strong> ${report.type.charAt(0).toUpperCase() + report.type.slice(1)}</p>
+                        <p><strong>Severity:</strong> ${report.severity.charAt(0).toUpperCase() + report.severity.slice(1)}</p>
+                        <p><strong>Status:</strong> ${report.status.charAt(0).toUpperCase() + report.status.slice(1)}</p>
+                        <p><strong>Submitted:</strong> ${date} at ${time}</p>
+                        <hr>
+                    </div>
+                `;
+            });
+
+            statusContainer.innerHTML = statusHTML;
+        }
+
+        // Event listener for form submission
+        document.getElementById('problem-report-form').addEventListener('submit', submitReport);
+
+        // Initial load
+        displayReportStatus();
+    </script>
+</body>
+</html>

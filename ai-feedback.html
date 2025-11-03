@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Performance Feedback</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>AI Performance Feedback</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="current-performance">
+            <h2>Current Performance Analysis</h2>
+            <div id="performance-summary">
+                <!-- Performance summary will be generated here -->
+            </div>
+        </div>
+        <div class="metric" id="ai-feedback">
+            <h2>AI Feedback & Recommendations</h2>
+            <div id="feedback-container">
+                <!-- AI feedback will be generated here -->
+            </div>
+        </div>
+        <div class="metric" id="improvement-tips">
+            <h2>Improvement Tips</h2>
+            <div id="tips-container">
+                <!-- Improvement tips will be generated here -->
+            </div>
+        </div>
+        <div class="metric" id="generate-feedback">
+            <h2>Generate New Feedback</h2>
+            <button id="generate-btn">Get AI Feedback</button>
+        </div>
+    </main>
+    <script>
+        let cpuUsage = 0;
+        let memoryUsage = 0;
+        let networkUsage = 0;
+        let performanceScore = [65, 59, 80, 81, 56, 55, 40];
+        let studyPoints = 0;
+        let dailyStreak = 0;
+
+        // Simulated AI feedback database
+        const feedbackTemplates = {
+            high: [
+                "Excellent performance! Your system is running efficiently with balanced resource usage.",
+                "Outstanding! You're maintaining high performance across all metrics.",
+                "Great job! Your CPU and memory management is optimal."
+            ],
+            medium: [
+                "Good performance overall. Consider optimizing network usage for better efficiency.",
+                "Solid work! Your CPU usage is stable, but memory could be managed better.",
+                "Decent performance. Focus on maintaining consistent network connectivity."
+            ],
+            low: [
+                "Performance needs improvement. High resource usage detected - consider closing unnecessary applications.",
+                "System is under stress. Optimize CPU and memory usage to improve performance.",
+                "Network issues detected. Check your connection and reduce bandwidth-intensive activities."
+            ]
+        };
+
+        const improvementTips = [
+            "Close unused applications to free up system resources.",
+            "Run regular system maintenance and updates.",
+            "Monitor network usage and limit background downloads.",
+            "Consider upgrading hardware if performance issues persist.",
+            "Use task manager to identify and close resource-heavy processes.",
+            "Ensure proper cooling to prevent CPU throttling.",
+            "Defragment hard drive regularly for better performance.",
+            "Update device drivers for optimal hardware performance."
+        ];
+
+        function updateMetrics() {
+            // Simulate realistic data with some persistence
+            cpuUsage = Math.max(0, Math.min(100, cpuUsage + (Math.random() - 0.5) * 20));
+            memoryUsage = Math.max(0, Math.min(100, memoryUsage + (Math.random() - 0.5) * 20));
+            networkUsage = Math.max(0, Math.min(100, networkUsage + (Math.random() - 0.5) * 20));
+        }
+
+        function generatePerformanceSummary() {
+            const avgScore = performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length;
+            let summary = `<p>Average Performance Score: ${Math.round(avgScore)}%</p>`;
+            summary += `<p>Current CPU Usage: ${Math.round(cpuUsage)}%</p>`;
+            summary += `<p>Current Memory Usage: ${Math.round(memoryUsage)}%</p>`;
+            summary += `<p>Current Network Usage: ${Math.round(networkUsage)}%</p>`;
+            summary += `<p>Study Points Earned: ${studyPoints}</p>`;
+            summary += `<p>Current Streak: ${dailyStreak} days</p>`;
+            return summary;
+        }
+
+        function generateAIFeedback() {
+            const avgScore = performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length;
+            let feedbackLevel;
+
+            if (avgScore > 75) {
+                feedbackLevel = 'high';
+            } else if (avgScore > 50) {
+                feedbackLevel = 'medium';
+            } else {
+                feedbackLevel = 'low';
+            }
+
+            const randomFeedback = feedbackTemplates[feedbackLevel][Math.floor(Math.random() * feedbackTemplates[feedbackLevel].length)];
+            return `<p>${randomFeedback}</p>`;
+        }
+
+        function generateImprovementTips() {
+            const shuffledTips = improvementTips.sort(() => 0.5 - Math.random());
+            const selectedTips = shuffledTips.slice(0, 3);
+            let tipsHTML = '<ul>';
+            selectedTips.forEach(tip => {
+                tipsHTML += `<li>${tip}</li>`;
+            });
+            tipsHTML += '</ul>';
+            return tipsHTML;
+        }
+
+        function loadDataFromLocalStorage() {
+            // Load data from localStorage to sync with dashboard
+            cpuUsage = parseFloat(localStorage.getItem('cpuUsage')) || 0;
+            memoryUsage = parseFloat(localStorage.getItem('memoryUsage')) || 0;
+            networkUsage = parseFloat(localStorage.getItem('networkUsage')) || 0;
+            performanceScore = JSON.parse(localStorage.getItem('performanceScore')) || [65, 59, 80, 81, 56, 55, 40];
+            studyPoints = parseInt(localStorage.getItem('studyPoints')) || 0;
+            dailyStreak = parseInt(localStorage.getItem('dailyStreak')) || 0;
+        }
+
+        function displayFeedback() {
+            document.getElementById('performance-summary').innerHTML = generatePerformanceSummary();
+            document.getElementById('feedback-container').innerHTML = generateAIFeedback();
+            document.getElementById('tips-container').innerHTML = generateImprovementTips();
+        }
+
+        // Event listener for generate feedback button
+        document.getElementById('generate-btn').addEventListener('click', displayFeedback);
+
+        // Initial load
+        loadDataFromLocalStorage();
+        updateMetrics();
+        displayFeedback();
+    </script>
+</body>
+</html>

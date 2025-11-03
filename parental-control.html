@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parental Control</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <header>
+        <h1>Parental Control</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="rewards.html">Redeem Rewards</a>
+            <a href="ai-feedback.html">AI Feedback</a>
+            <a href="certificate-preview.html">Certificate Preview</a>
+        </nav>
+    </header>
+    <main>
+        <div class="metric" id="parental-settings">
+            <h2>Parental Control Settings</h2>
+            <div id="settings-container">
+                <div class="setting-item">
+                    <label for="study-time-limit">Daily Study Time Limit (hours):</label>
+                    <input type="number" id="study-time-limit" min="1" max="24" value="8">
+                </div>
+                <div class="setting-item">
+                    <label for="screen-time-limit">Daily Screen Time Limit (hours):</label>
+                    <input type="number" id="screen-time-limit" min="1" max="24" value="6">
+                </div>
+                <div class="setting-item">
+                    <label for="break-reminder">Break Reminder Interval (minutes):</label>
+                    <input type="number" id="break-reminder" min="5" max="120" value="30">
+                </div>
+                <div class="setting-item">
+                    <label for="reward-threshold">Reward Unlock Threshold (study points):</label>
+                    <input type="number" id="reward-threshold" min="10" max="1000" value="100">
+                </div>
+                <div class="setting-item">
+                    <input type="checkbox" id="content-filter" checked>
+                    <label for="content-filter">Enable Content Filtering</label>
+                </div>
+                <div class="setting-item">
+                    <input type="checkbox" id="progress-reports" checked>
+                    <label for="progress-reports">Send Weekly Progress Reports</label>
+                </div>
+                <button id="save-settings-btn">Save Settings</button>
+            </div>
+        </div>
+        <div class="metric" id="child-activity">
+            <h2>Child Activity Monitoring</h2>
+            <div id="activity-container">
+                <!-- Activity monitoring will be displayed here -->
+            </div>
+        </div>
+        <div class="metric" id="parental-reports">
+            <h2>Parental Reports</h2>
+            <div id="reports-container">
+                <button id="generate-report-btn">Generate Weekly Report</button>
+                <div id="report-display" style="display: none;">
+                    <!-- Report will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        let studyTimeLimit = 8;
+        let screenTimeLimit = 6;
+        let breakReminderInterval = 30;
+        let rewardThreshold = 100;
+        let contentFilterEnabled = true;
+        let progressReportsEnabled = true;
+
+        function loadSettings() {
+            // Load settings from localStorage
+            studyTimeLimit = parseInt(localStorage.getItem('studyTimeLimit')) || 8;
+            screenTimeLimit = parseInt(localStorage.getItem('screenTimeLimit')) || 6;
+            breakReminderInterval = parseInt(localStorage.getItem('breakReminderInterval')) || 30;
+            rewardThreshold = parseInt(localStorage.getItem('rewardThreshold')) || 100;
+            contentFilterEnabled = localStorage.getItem('contentFilterEnabled') !== 'false';
+            progressReportsEnabled = localStorage.getItem('progressReportsEnabled') !== 'false';
+
+            // Update form values
+            document.getElementById('study-time-limit').value = studyTimeLimit;
+            document.getElementById('screen-time-limit').value = screenTimeLimit;
+            document.getElementById('break-reminder').value = breakReminderInterval;
+            document.getElementById('reward-threshold').value = rewardThreshold;
+            document.getElementById('content-filter').checked = contentFilterEnabled;
+            document.getElementById('progress-reports').checked = progressReportsEnabled;
+        }
+
+        function saveSettings() {
+            // Save settings to localStorage
+            studyTimeLimit = parseInt(document.getElementById('study-time-limit').value);
+            screenTimeLimit = parseInt(document.getElementById('screen-time-limit').value);
+            breakReminderInterval = parseInt(document.getElementById('break-reminder').value);
+            rewardThreshold = parseInt(document.getElementById('reward-threshold').value);
+            contentFilterEnabled = document.getElementById('content-filter').checked;
+            progressReportsEnabled = document.getElementById('progress-reports').checked;
+
+            localStorage.setItem('studyTimeLimit', studyTimeLimit);
+            localStorage.setItem('screenTimeLimit', screenTimeLimit);
+            localStorage.setItem('breakReminderInterval', breakReminderInterval);
+            localStorage.setItem('rewardThreshold', rewardThreshold);
+            localStorage.setItem('contentFilterEnabled', contentFilterEnabled);
+            localStorage.setItem('progressReportsEnabled', progressReportsEnabled);
+
+            alert('Settings saved successfully!');
+        }
+
+        function displayActivityMonitoring() {
+            // Load data from localStorage for monitoring
+            const studyPoints = parseInt(localStorage.getItem('studyPoints')) || 0;
+            const dailyStreak = parseInt(localStorage.getItem('dailyStreak')) || 0;
+            const eduCoins = parseInt(localStorage.getItem('eduCoins')) || 0;
+            const performanceScore = JSON.parse(localStorage.getItem('performanceScore')) || [65, 59, 80, 81, 56, 55, 40];
+            const avgScore = performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length;
+
+            const activityHTML = `
+                <div class="activity-summary">
+                    <h3>Current Activity Summary</h3>
+                    <p><strong>Study Points Earned:</strong> ${studyPoints}</p>
+                    <p><strong>Current Streak:</strong> ${dailyStreak} days</p>
+                    <p><strong>EduCoins Balance:</strong> ${eduCoins}</p>
+                    <p><strong>Average Performance:</strong> ${Math.round(avgScore)}%</p>
+                    <p><strong>Study Time Limit:</strong> ${studyTimeLimit} hours</p>
+                    <p><strong>Screen Time Limit:</strong> ${screenTimeLimit} hours</p>
+                    <p><strong>Content Filtering:</strong> ${contentFilterEnabled ? 'Enabled' : 'Disabled'}</p>
+                    <p><strong>Progress Reports:</strong> ${progressReportsEnabled ? 'Enabled' : 'Disabled'}</p>
+                </div>
+            `;
+            document.getElementById('activity-container').innerHTML = activityHTML;
+        }
+
+        function generateWeeklyReport() {
+            // Load data for report
+            const studyPoints = parseInt(localStorage.getItem('studyPoints')) || 0;
+            const dailyStreak = parseInt(localStorage.getItem('dailyStreak')) || 0;
+            const eduCoins = parseInt(localStorage.getItem('eduCoins')) || 0;
+            const performanceScore = JSON.parse(localStorage.getItem('performanceScore')) || [65, 59, 80, 81, 56, 55, 40];
+            const avgScore = performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length;
+
+            const reportHTML = `
+                <div class="weekly-report">
+                    <h3>Weekly Progress Report</h3>
+                    <p><strong>Report Date:</strong> ${new Date().toLocaleDateString()}</p>
+                    <p><strong>Total Study Points:</strong> ${studyPoints}</p>
+                    <p><strong>Longest Streak:</strong> ${dailyStreak} days</p>
+                    <p><strong>EduCoins Earned:</strong> ${eduCoins}</p>
+                    <p><strong>Average Performance Score:</strong> ${Math.round(avgScore)}%</p>
+                    <p><strong>Study Goals Met:</strong> ${studyPoints >= rewardThreshold ? 'Yes' : 'No'}</p>
+                    <p><strong>Recommendations:</strong></p>
+                    <ul>
+                        <li>${avgScore > 75 ? 'Excellent performance! Keep up the great work.' : 'Consider focusing more on study sessions to improve performance.'}</li>
+                        <li>${dailyStreak > 5 ? 'Great consistency with daily streaks!' : 'Try to maintain daily study habits for better results.'}</li>
+                        <li>${eduCoins > 50 ? 'Good progress with rewards system.' : 'Encourage more participation in earning EduCoins.'}</li>
+                    </ul>
+                </div>
+            `;
+            document.getElementById('report-display').innerHTML = reportHTML;
+            document.getElementById('report-display').style.display = 'block';
+        }
+
+        // Event listeners
+        document.getElementById('save-settings-btn').addEventListener('click', saveSettings);
+        document.getElementById('generate-report-btn').addEventListener('click', generateWeeklyReport);
+
+        // Initial load
+        loadSettings();
+        displayActivityMonitoring();
+    </script>
+</body>
+</html>
