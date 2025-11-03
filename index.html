@@ -9,23 +9,28 @@
 </head>
 <body>
     <header>
+        <button id="sidebar-toggle">☰</button>
         <h1>System Performance Dashboard</h1>
-        <nav>
-            <a href="rewards.html">Redeem Rewards</a>
-            <a href="ai-feedback.html">AI Feedback</a>
-            <a href="certificate-preview.html">Certificate Preview</a>
-            <a href="parental-control.html">Parental Control</a>
-            <a href="report-problem.html">Report Problem</a>
-            <a href="ai-safety-mode.html">AI Safety Mode</a>
-            <a href="device-checkup.html">Device & Camera Checkup</a>
-            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
-            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
-            <a href="auto-logout.html">Auto-Logout on Violation</a>
-            <a href="session-lock.html">Session Lock</a>
-            <a href="app-backup.html">App Backup / Cloud Sync</a>
-            <a href="exit-confirmation.html">Exit Confirmation</a>
-        </nav>
     </header>
+    <div class="menu-bar">
+        <aside class="sidebar">
+            <nav>
+                <a href="rewards.html">Redeem Rewards</a>
+                <a href="ai-feedback.html">AI Feedback</a>
+                <a href="certificate-preview.html">Certificate Preview</a>
+                <a href="parental-control.html">Parental Control</a>
+                <a href="report-problem.html">Report Problem</a>
+                <a href="ai-safety-mode.html">AI Safety Mode</a>
+                <a href="device-checkup.html">Device & Camera Checkup</a>
+                <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+                <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+                <a href="auto-logout.html">Auto-Logout on Violation</a>
+                <a href="session-lock.html">Session Lock</a>
+                <a href="app-backup.html">App Backup / Cloud Sync</a>
+                <a href="exit-confirmation.html">Exit Confirmation</a>
+            </nav>
+        </aside>
+    </div>
     <main>
         <div class="metric" id="cpu">
             <h2>CPU Usage</h2>
@@ -296,6 +301,11 @@
 
         // Event listener for earn coins button
         document.getElementById('earn-coins-btn').addEventListener('click', earnCoins);
+
+        // Sidebar toggle functionality
+        document.getElementById('sidebar-toggle').addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-hidden');
+        });
 
         // Initial render
         renderLeaderboard();

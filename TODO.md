@@ -1,26 +1,7 @@
-# TODO: Create Performance Dashboard
+# TODO: Add Sidebar Toggle Functionality
 
-- [x] Step 1: Create HTML structure in index.html with header and sections for CPU, Memory, and Network metrics.
-- [x] Step 2: Add CSS styles in index.css for a clean, modern dashboard layout.
-- [x] Step 3: Add JavaScript in index.html for simulating dynamic metric updates (e.g., random data).
-- [x] Step 4: Test the dashboard by opening in browser and verifying functionality.
-- [x] Step 5: Add Weekly Progress Graph section with Chart.js integration.
-- [x] Step 6: Update CSS for graph styling.
-- [x] Step 7: Add JavaScript for graph data simulation and rendering.
-- [x] Step 8: Test the updated dashboard with graph.
-- [x] Step 9: Add Achievement Badges Collection section.
-- [x] Step 10: Update CSS for badges styling.
-- [x] Step 11: Add JavaScript for badges logic.
-- [x] Step 12: Test the dashboard with badges.
-- [x] Step 13: Add Study Points Leaderboard section.
-- [x] Step 14: Update CSS for leaderboard styling.
-- [x] Step 15: Add JavaScript for leaderboard logic and updates.
-- [x] Step 16: Test the dashboard with leaderboard.
-- [x] Step 17: Add Daily Streak Counter section.
-- [x] Step 18: Update CSS for streak counter styling.
-- [x] Step 19: Add JavaScript for streak counter logic.
-- [x] Step 20: Test the dashboard with streak counter.
-- [x] Step 21: Add StudyBolt Coin Wallet (EduCoin) section.
-- [x] Step 22: Update CSS for wallet styling.
-- [x] Step 23: Add JavaScript for wallet logic.
-- [x] Step 24: Test the dashboard with wallet.
+- [x] Add toggle button in the header of index.html
+- [x] Update index.css to include styles for the toggle button
+- [x] Update index.css to add transition for smooth sidebar sliding
+- [x] Update index.css to define 'sidebar-hidden' state (move sidebar off-screen and adjust main margin)
+- [x] Add JavaScript in index.html to handle toggle functionality (add/remove 'sidebar-hidden' class on body)
