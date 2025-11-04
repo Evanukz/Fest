@@ -3,322 +3,615 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Dashboard</title>
+    <meta name="description" content="Advanced System Performance Dashboard with real-time monitoring and gamification features">
+    <meta name="keywords" content="performance, dashboard, monitoring, CPU, memory, network, analytics">
+    <title>Advanced Performance Dashboard</title>
     <link rel="stylesheet" href="index.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
-        <button id="sidebar-toggle">☰</button>
-        <h1>System Performance Dashboard</h1>
+        <div class="header-content">
+            <h1>Advanced System Performance Dashboard</h1>
+            <button id="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+        </div>
     </header>
     <div class="menu-bar">
         <aside class="sidebar">
-            <nav>
-                <a href="rewards.html">Redeem Rewards</a>
-                <a href="ai-feedback.html">AI Feedback</a>
-                <a href="certificate-preview.html">Certificate Preview</a>
-                <a href="parental-control.html">Parental Control</a>
-                <a href="report-problem.html">Report Problem</a>
-                <a href="ai-safety-mode.html">AI Safety Mode</a>
-                <a href="device-checkup.html">Device & Camera Checkup</a>
-                <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
-                <a href="anti-recording.html">Anti-Recording AI Trigger</a>
-                <a href="auto-logout.html">Auto-Logout on Violation</a>
-                <a href="session-lock.html">Session Lock</a>
-                <a href="app-backup.html">App Backup / Cloud Sync</a>
-                <a href="exit-confirmation.html">Exit Confirmation</a>
+            <nav aria-label="Main navigation">
+                <a href="rewards.html" aria-label="Redeem rewards">Redeem Rewards</a>
+                <a href="ai-feedback.html" aria-label="AI feedback">AI Feedback</a>
+                <a href="certificate-preview.html" aria-label="Certificate preview">Certificate Preview</a>
+                <a href="parental-control.html" aria-label="Parental control">Parental Control</a>
+                <a href="report-problem.html" aria-label="Report problem">Report Problem</a>
+                <a href="ai-safety-mode.html" aria-label="AI safety mode">AI Safety Mode</a>
+                <a href="device-checkup.html" aria-label="Device checkup">Device & Camera Checkup</a>
+                <a href="anti-screenshot.html" aria-label="Anti-screenshot">Anti-Screenshot Warning</a>
+                <a href="anti-recording.html" aria-label="Anti-recording">Anti-Recording AI Trigger</a>
+                <a href="auto-logout.html" aria-label="Auto-logout">Auto-Logout on Violation</a>
+                <a href="session-lock.html" aria-label="Session lock">Session Lock</a>
+                <a href="app-backup.html" aria-label="App backup">App Backup / Cloud Sync</a>
+                <a href="exit-confirmation.html" aria-label="Exit confirmation">Exit Confirmation</a>
             </nav>
         </aside>
     </div>
     <main>
-        <div class="metric" id="cpu">
-            <h2>CPU Usage</h2>
-            <div class="progress-bar">
-                <div class="progress" id="cpu-progress"></div>
-            </div>
-            <p id="cpu-value">0%</p>
-        </div>
-        <div class="metric" id="memory">
-            <h2>Memory Usage</h2>
-            <div class="progress-bar">
-                <div class="progress" id="memory-progress"></div>
-            </div>
-            <p id="memory-value">0%</p>
-        </div>
-        <div class="metric" id="network">
-            <h2>Network Usage</h2>
-            <div class="progress-bar">
-                <div class="progress" id="network-progress"></div>
-            </div>
-            <p id="network-value">0%</p>
-        </div>
-        <div class="metric" id="weekly-graph">
-            <h2>Weekly Progress</h2>
-            <canvas id="progressChart"></canvas>
-        </div>
-        <div class="metric" id="achievements">
-            <h2>Achievement Badges</h2>
-            <div id="badges-container">
-                <!-- Badges will be added here dynamically -->
-            </div>
-        </div>
-        <div class="metric" id="leaderboard">
-            <h2>Study Points Leaderboard</h2>
-            <div id="leaderboard-container">
-                <!-- Leaderboard will be added here dynamically -->
-            </div>
-        </div>
-        <div class="metric" id="streak">
-            <h2>Daily Streak</h2>
-            <div class="streak-counter">
-                <div class="streak-flame">🔥</div>
-                <p id="streak-value">0</p>
-                <p>days</p>
-            </div>
-        </div>
-        <div class="metric" id="wallet">
-            <h2>StudyBolt Coin Wallet</h2>
-            <div class="wallet-container">
-                <div class="coin-icon">🪙</div>
-                <p id="coin-balance">0</p>
-                <p>EduCoins</p>
-                <button id="earn-coins-btn">Earn Coins</button>
-            </div>
+        <section class="metrics-grid">
+            <article class="metric-card" id="cpu" role="region" aria-labelledby="cpu-title">
+                <h2 id="cpu-title">CPU Usage</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="cpu-progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="progress-value" id="cpu-value" aria-live="polite">0%</span>
+                </div>
+            </article>
+            <article class="metric-card" id="memory" role="region" aria-labelledby="memory-title">
+                <h2 id="memory-title">Memory Usage</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="memory-progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="progress-value" id="memory-value" aria-live="polite">0%</span>
+                </div>
+            </article>
+            <article class="metric-card" id="network" role="region" aria-labelledby="network-title">
+                <h2 id="network-title">Network Usage</h2>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="network-progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <span class="progress-value" id="network-value" aria-live="polite">0%</span>
+                </div>
+            </article>
+            <article class="metric-card chart-card" id="weekly-graph" role="region" aria-labelledby="chart-title">
+                <h2 id="chart-title">Weekly Performance Trend</h2>
+                <canvas id="progressChart" role="img" aria-label="Weekly performance chart"></canvas>
+            </article>
+            <article class="metric-card achievements-card" id="achievements" role="region" aria-labelledby="achievements-title">
+                <h2 id="achievements-title">Achievement Badges</h2>
+                <div id="badges-container" class="badges-grid" role="list" aria-label="Achievement badges">
+                    <!-- Badges will be added here dynamically -->
+                </div>
+            </article>
+            <article class="metric-card leaderboard-card" id="leaderboard" role="region" aria-labelledby="leaderboard-title">
+                <h2 id="leaderboard-title">Study Points Leaderboard</h2>
+                <div id="leaderboard-container" class="leaderboard-list" role="list" aria-label="Study points leaderboard">
+                    <!-- Leaderboard will be added here dynamically -->
+                </div>
+            </article>
+            <article class="metric-card streak-card" id="streak" role="region" aria-labelledby="streak-title">
+                <h2 id="streak-title">Daily Streak</h2>
+                <div class="streak-display">
+                    <div class="streak-flame" aria-hidden="true">🔥</div>
+                    <div class="streak-info">
+                        <span id="streak-value" class="streak-number" aria-live="polite">0</span>
+                        <span class="streak-label">days</span>
+                    </div>
+                </div>
+            </article>
+            <article class="metric-card wallet-card" id="wallet" role="region" aria-labelledby="wallet-title">
+                <h2 id="wallet-title">StudyBolt Coin Wallet</h2>
+                <div class="wallet-display">
+                    <div class="coin-icon" aria-hidden="true">🪙</div>
+                    <div class="wallet-info">
+                        <span id="coin-balance" class="coin-amount" aria-live="polite">0</span>
+                        <span class="coin-label">EduCoins</span>
+                    </div>
+                    <button id="earn-coins-btn" class="btn-primary" aria-label="Earn coins">Earn Coins</button>
+                </div>
+            </article>
+        </section>
+        <div class="export-section">
+            <button id="export-btn" class="btn-secondary" aria-label="Export metrics data">Export Data</button>
         </div>
     </main>
     <script>
-        let cpuUsage = 0;
-        let memoryUsage = 0;
-        let networkUsage = 0;
-        let performanceScore = [65, 59, 80, 81, 56, 55, 40];
-        let studyPoints = 0;
-        let dailyStreak = 0;
-        let eduCoins = 0;
+        // Performance Dashboard Application
+        class PerformanceDashboard {
+            constructor() {
+                this.cpuUsage = this.loadFromStorage('cpuUsage', 0);
+                this.memoryUsage = this.loadFromStorage('memoryUsage', 0);
+                this.networkUsage = this.loadFromStorage('networkUsage', 0);
+                this.performanceScore = this.loadFromStorage('performanceScore', [65, 59, 80, 81, 56, 55, 40]);
+                this.studyPoints = this.loadFromStorage('studyPoints', 0);
+                this.dailyStreak = this.loadFromStorage('dailyStreak', 0);
+                this.eduCoins = this.loadFromStorage('eduCoins', 0);
 
-        // Study Points Leaderboard
-        let leaderboard = [
-            { name: 'Alice', points: 1250 },
-            { name: 'Bob', points: 1180 },
-            { name: 'Charlie', points: 1120 },
-            { name: 'David', points: 1050 },
-            { name: 'Eve', points: 980 },
-            { name: 'You', points: studyPoints }
-        ];
+                this.leaderboard = this.loadFromStorage('leaderboard', [
+                    { name: 'Alice', points: 1250 },
+                    { name: 'Bob', points: 1180 },
+                    { name: 'Charlie', points: 1120 },
+                    { name: 'David', points: 1050 },
+                    { name: 'Eve', points: 980 },
+                    { name: 'You', points: this.studyPoints }
+                ]);
 
-        // Achievement Badges
-        const badges = [
-            { name: 'First Login', icon: '🔓', unlocked: true, condition: () => true },
-            { name: 'High Performer', icon: '🏆', unlocked: false, condition: () => performanceScore.reduce((a, b) => a + b, 0) / performanceScore.length > 75 },
-            { name: 'Consistent User', icon: '📅', unlocked: true, condition: () => true },
-            { name: 'Network Guru', icon: '🌐', unlocked: false, condition: () => networkUsage > 80 },
-            { name: 'Memory Master', icon: '🧠', unlocked: false, condition: () => memoryUsage > 80 },
-            { name: 'CPU Champion', icon: '⚡', unlocked: false, condition: () => cpuUsage > 80 }
-        ];
+                this.badges = [
+                    { name: 'First Login', icon: '🔓', unlocked: true, condition: () => true },
+                    { name: 'High Performer', icon: '🏆', unlocked: false, condition: () => this.getAverageScore() > 75 },
+                    { name: 'Consistent User', icon: '📅', unlocked: true, condition: () => true },
+                    { name: 'Network Guru', icon: '🌐', unlocked: false, condition: () => this.networkUsage > 80 },
+                    { name: 'Memory Master', icon: '🧠', unlocked: false, condition: () => this.memoryUsage > 80 },
+                    { name: 'CPU Champion', icon: '⚡', unlocked: false, condition: () => this.cpuUsage > 80 }
+                ];
 
-        const badgesContainer = document.getElementById('badges-container');
-        const badgeElements = [];
+                this.chart = null;
+                this.badgeElements = [];
+                this.updateIntervals = [];
+                this.isDarkMode = this.loadFromStorage('darkMode', false);
 
-        badges.forEach((badge, index) => {
-            const badgeElement = document.createElement('div');
-            badgeElement.className = `badge ${badge.unlocked ? 'unlocked' : 'locked'}`;
-            badgeElement.textContent = badge.icon;
-            badgeElement.title = badge.name;
-            badgesContainer.appendChild(badgeElement);
-            badgeElements.push(badgeElement);
-        });
+                this.init();
+            }
 
-        function updateMetrics() {
-            // Simulate realistic data with some persistence
-            cpuUsage = Math.max(0, Math.min(100, cpuUsage + (Math.random() - 0.5) * 20));
-            memoryUsage = Math.max(0, Math.min(100, memoryUsage + (Math.random() - 0.5) * 20));
-            networkUsage = Math.max(0, Math.min(100, networkUsage + (Math.random() - 0.5) * 20));
-
-            document.getElementById('cpu-progress').style.width = cpuUsage + '%';
-            document.getElementById('cpu-value').textContent = Math.round(cpuUsage) + '%';
-
-            document.getElementById('memory-progress').style.width = memoryUsage + '%';
-            document.getElementById('memory-value').textContent = Math.round(memoryUsage) + '%';
-
-            document.getElementById('network-progress').style.width = networkUsage + '%';
-            document.getElementById('network-value').textContent = Math.round(networkUsage) + '%';
-
-            // Update performance score
-            const newScore = Math.round((cpuUsage + memoryUsage + networkUsage) / 3);
-            performanceScore.shift();
-            performanceScore.push(newScore);
-            progressChart.data.datasets[0].data = performanceScore;
-            progressChart.update();
-
-            // Check and update badges
-            badges.forEach((badge, index) => {
-                if (!badge.unlocked && badge.condition()) {
-                    badge.unlocked = true;
-                    badgeElements[index].className = 'badge unlocked';
-                    // Add animation or notification here if desired
+            loadFromStorage(key, defaultValue) {
+                try {
+                    const item = localStorage.getItem(key);
+                    return item ? JSON.parse(item) : defaultValue;
+                } catch (error) {
+                    console.warn(`Error loading ${key} from localStorage:`, error);
+                    return defaultValue;
                 }
-            });
-        }
+            }
 
-        // Weekly Progress Graph
-        const ctx = document.getElementById('progressChart').getContext('2d');
-        const progressChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                datasets: [{
-                    label: 'Performance Score',
-                    data: performanceScore,
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                    tension: 0.1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
+            saveToStorage(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (error) {
+                    console.warn(`Error saving ${key} to localStorage:`, error);
+                }
+            }
+
+            init() {
+                this.setupTheme();
+                this.setupEventListeners();
+                this.initializeChart();
+                this.renderBadges();
+                this.renderLeaderboard();
+                this.updateUI();
+                this.startUpdates();
+                this.updateStreak();
+                this.updateWallet();
+            }
+
+            setupTheme() {
+                if (this.isDarkMode) {
+                    document.body.setAttribute('data-theme', 'dark');
+                    document.getElementById('theme-toggle').textContent = '☀️';
+                }
+            }
+
+            setupEventListeners() {
+                // Theme toggle
+                document.getElementById('theme-toggle').addEventListener('click', () => this.toggleTheme());
+
+                // Earn coins button
+                document.getElementById('earn-coins-btn').addEventListener('click', () => this.earnCoins());
+
+                // Export button
+                document.getElementById('export-btn').addEventListener('click', () => this.exportData());
+
+                // Keyboard navigation
+                document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+            }
+
+            toggleTheme() {
+                this.isDarkMode = !this.isDarkMode;
+                document.body.setAttribute('data-theme', this.isDarkMode ? 'dark' : 'light');
+                document.getElementById('theme-toggle').textContent = this.isDarkMode ? '☀️' : '🌙';
+                this.saveToStorage('darkMode', this.isDarkMode);
+            }
+
+            handleKeyboard(e) {
+                if (e.key === 'd' && e.ctrlKey) {
+                    e.preventDefault();
+                    this.toggleTheme();
+                }
+                if (e.key === 'e' && e.ctrlKey) {
+                    e.preventDefault();
+                    this.exportData();
+                }
+            }
+
+            initializeChart() {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                this.chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Performance Score',
+                            data: this.performanceScore,
+                            borderColor: 'rgba(0, 123, 255, 1)',
+                            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: 'rgba(0, 123, 255, 1)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'var(--text-color)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'var(--text-color)'
+                                }
+                            }
+                        },
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeInOutQuart'
+                        }
                     }
+                });
+            }
+
+            updateMetrics() {
+                try {
+                    // Simulate realistic data with some persistence and bounds checking
+                    this.cpuUsage = Math.max(0, Math.min(100, this.cpuUsage + (Math.random() - 0.5) * 15));
+                    this.memoryUsage = Math.max(0, Math.min(100, this.memoryUsage + (Math.random() - 0.5) * 15));
+                    this.networkUsage = Math.max(0, Math.min(100, this.networkUsage + (Math.random() - 0.5) * 15));
+
+                    // Update progress bars with smooth transitions
+                    this.updateProgressBar('cpu-progress', this.cpuUsage);
+                    this.updateProgressBar('memory-progress', this.memoryUsage);
+                    this.updateProgressBar('network-progress', this.networkUsage);
+
+                    // Update values with live region for screen readers
+                    this.updateValue('cpu-value', Math.round(this.cpuUsage));
+                    this.updateValue('memory-value', Math.round(this.memoryUsage));
+                    this.updateValue('network-value', Math.round(this.networkUsage));
+
+                    // Update performance score
+                    const newScore = Math.round((this.cpuUsage + this.memoryUsage + this.networkUsage) / 3);
+                    this.performanceScore.shift();
+                    this.performanceScore.push(newScore);
+
+                    if (this.chart) {
+                        this.chart.data.datasets[0].data = this.performanceScore;
+                        this.chart.update('active');
+                    }
+
+                    // Check and update badges
+                    this.updateBadges();
+
+                    // Save to localStorage
+                    this.saveMetrics();
+
+                } catch (error) {
+                    console.error('Error updating metrics:', error);
                 }
             }
-        });
 
-        function renderLeaderboard() {
-            const leaderboardContainer = document.getElementById('leaderboard-container');
-            leaderboardContainer.innerHTML = '';
-
-            // Sort leaderboard by points descending
-            leaderboard.sort((a, b) => b.points - a.points);
-
-            leaderboard.forEach((user, index) => {
-                const item = document.createElement('div');
-                item.className = `leaderboard-item ${index < 3 ? 'top' : ''} ${user.name === 'You' ? 'current-user' : ''}`;
-
-                const rank = document.createElement('span');
-                rank.className = 'leaderboard-rank';
-                rank.textContent = index + 1;
-
-                const name = document.createElement('span');
-                name.className = 'leaderboard-name';
-                name.textContent = user.name;
-
-                const points = document.createElement('span');
-                points.className = 'leaderboard-points';
-                points.textContent = user.points;
-
-                item.appendChild(rank);
-                item.appendChild(name);
-                item.appendChild(points);
-                leaderboardContainer.appendChild(item);
-            });
-        }
-
-        function updateStudyPoints() {
-            // Simulate earning study points based on performance
-            const pointsEarned = Math.floor(Math.random() * 10) + 1;
-            studyPoints += pointsEarned;
-
-            // Update user's points in leaderboard
-            const userIndex = leaderboard.findIndex(user => user.name === 'You');
-            leaderboard[userIndex].points = studyPoints;
-
-            renderLeaderboard();
-        }
-
-        function updateStreak() {
-            const today = new Date().toDateString();
-            const lastLogin = localStorage.getItem('lastLogin');
-            const storedStreak = parseInt(localStorage.getItem('dailyStreak')) || 0;
-
-            if (lastLogin !== today) {
-                // New day
-                const yesterday = new Date();
-                yesterday.setDate(yesterday.getDate() - 1);
-                const yesterdayString = yesterday.toDateString();
-
-                if (lastLogin === yesterdayString) {
-                    // Consecutive day
-                    dailyStreak = storedStreak + 1;
-                    // Earn coins for maintaining streak
-                    earnCoinsForStreak();
-                } else {
-                    // Streak broken
-                    dailyStreak = 1;
+            updateProgressBar(id, value) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.style.width = `${value}%`;
+                    element.setAttribute('aria-valuenow', Math.round(value));
                 }
-
-                // Update localStorage
-                localStorage.setItem('lastLogin', today);
-                localStorage.setItem('dailyStreak', dailyStreak);
-            } else {
-                // Same day, load existing streak
-                dailyStreak = storedStreak;
             }
 
-            document.getElementById('streak-value').textContent = dailyStreak;
-        }
+            updateValue(id, value) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.textContent = `${value}%`;
+                }
+            }
 
-        function updateWallet() {
-            // Load EduCoins from localStorage
-            eduCoins = parseInt(localStorage.getItem('eduCoins')) || 0;
-            document.getElementById('coin-balance').textContent = eduCoins;
-        }
+            updateBadges() {
+                this.badges.forEach((badge, index) => {
+                    if (!badge.unlocked && badge.condition()) {
+                        badge.unlocked = true;
+                        if (this.badgeElements[index]) {
+                            this.badgeElements[index].className = 'badge unlocked';
+                            this.showNotification(`Achievement Unlocked: ${badge.name}!`);
+                        }
+                    }
+                });
+            }
 
-        function earnCoins() {
-            // Show confirmation to renew streak and earn coins
-            const confirmRenew = confirm("Renew streak to earn a coin now?");
-            if (confirmRenew) {
-                renewStreak();
+            renderBadges() {
+                const container = document.getElementById('badges-container');
+                if (!container) return;
+
+                container.innerHTML = '';
+                this.badges.forEach((badge, index) => {
+                    const badgeElement = document.createElement('div');
+                    badgeElement.className = `badge ${badge.unlocked ? 'unlocked' : 'locked'}`;
+                    badgeElement.textContent = badge.icon;
+                    badgeElement.setAttribute('aria-label', `${badge.name} - ${badge.unlocked ? 'Unlocked' : 'Locked'}`);
+                    badgeElement.title = badge.name;
+                    container.appendChild(badgeElement);
+                    this.badgeElements.push(badgeElement);
+                });
+            }
+
+            renderLeaderboard() {
+                const container = document.getElementById('leaderboard-container');
+                if (!container) return;
+
+                container.innerHTML = '';
+
+                // Sort leaderboard by points descending
+                const sortedLeaderboard = [...this.leaderboard].sort((a, b) => b.points - a.points);
+
+                sortedLeaderboard.forEach((user, index) => {
+                    const item = document.createElement('div');
+                    item.className = `leaderboard-item ${index < 3 ? 'top' : ''} ${user.name === 'You' ? 'current-user' : ''}`;
+                    item.setAttribute('role', 'listitem');
+
+                    const rank = document.createElement('span');
+                    rank.className = 'leaderboard-rank';
+                    rank.textContent = index + 1;
+                    rank.setAttribute('aria-label', `Rank ${index + 1}`);
+
+                    const name = document.createElement('span');
+                    name.className = 'leaderboard-name';
+                    name.textContent = user.name;
+
+                    const points = document.createElement('span');
+                    points.className = 'leaderboard-points';
+                    points.textContent = user.points.toLocaleString();
+                    points.setAttribute('aria-label', `${user.points} points`);
+
+                    item.appendChild(rank);
+                    item.appendChild(name);
+                    item.appendChild(points);
+                    container.appendChild(item);
+                });
+            }
+
+            updateStudyPoints() {
+                try {
+                    // Simulate earning study points based on performance
+                    const pointsEarned = Math.floor(Math.random() * 10) + 1;
+                    this.studyPoints += pointsEarned;
+
+                    // Update user's points in leaderboard
+                    const userIndex = this.leaderboard.findIndex(user => user.name === 'You');
+                    if (userIndex !== -1) {
+                        this.leaderboard[userIndex].points = this.studyPoints;
+                    }
+
+                    this.renderLeaderboard();
+                    this.saveToStorage('studyPoints', this.studyPoints);
+                    this.saveToStorage('leaderboard', this.leaderboard);
+
+                } catch (error) {
+                    console.error('Error updating study points:', error);
+                }
+            }
+
+            updateStreak() {
+                try {
+                    const today = new Date().toDateString();
+                    const lastLogin = localStorage.getItem('lastLogin');
+
+                    if (lastLogin !== today) {
+                        // New day
+                        const yesterday = new Date();
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        const yesterdayString = yesterday.toDateString();
+
+                        if (lastLogin === yesterdayString) {
+                            // Consecutive day
+                            this.dailyStreak += 1;
+                            this.earnCoinsForStreak();
+                        } else {
+                            // Streak broken
+                            this.dailyStreak = 1;
+                        }
+
+                        // Update localStorage
+                        localStorage.setItem('lastLogin', today);
+                        this.saveToStorage('dailyStreak', this.dailyStreak);
+                    }
+
+                    document.getElementById('streak-value').textContent = this.dailyStreak;
+
+                } catch (error) {
+                    console.error('Error updating streak:', error);
+                }
+            }
+
+            updateWallet() {
+                document.getElementById('coin-balance').textContent = this.eduCoins.toLocaleString();
+            }
+
+            earnCoins() {
+                // Show confirmation to renew streak and earn coins
+                if (confirm("Renew streak to earn coins now?")) {
+                    this.renewStreak();
+                }
+            }
+
+            renewStreak() {
+                // Add coins and increment streak
+                const coinsEarned = 2;
+                this.eduCoins += coinsEarned;
+                this.dailyStreak += 1;
+
+                this.saveToStorage('eduCoins', this.eduCoins);
+                this.saveToStorage('dailyStreak', this.dailyStreak);
+
+                this.updateWallet();
+                document.getElementById('streak-value').textContent = this.dailyStreak;
+
+                this.showNotification(`Streak renewed! You earned ${coinsEarned} EduCoins and your streak is now ${this.dailyStreak} days!`);
+            }
+
+            earnCoinsForStreak() {
+                // Earn coins for maintaining daily streak
+                const coinsEarned = this.dailyStreak;
+                this.eduCoins += coinsEarned;
+                this.saveToStorage('eduCoins', this.eduCoins);
+                this.updateWallet();
+
+                this.showNotification(`Streak maintained! You earned ${coinsEarned} EduCoins for your ${this.dailyStreak}-day streak!`);
+            }
+
+            exportData() {
+                try {
+                    const data = {
+                        timestamp: new Date().toISOString(),
+                        metrics: {
+                            cpuUsage: this.cpuUsage,
+                            memoryUsage: this.memoryUsage,
+                            networkUsage: this.networkUsage,
+                            performanceScore: this.performanceScore,
+                            studyPoints: this.studyPoints,
+                            dailyStreak: this.dailyStreak,
+                            eduCoins: this.eduCoins
+                        },
+                        leaderboard: this.leaderboard,
+                        badges: this.badges
+                    };
+
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `performance-dashboard-${new Date().toISOString().split('T')[0]}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+
+                    this.showNotification('Data exported successfully!');
+
+                } catch (error) {
+                    console.error('Error exporting data:', error);
+                    this.showNotification('Error exporting data. Please try again.');
+                }
+            }
+
+            showNotification(message) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: var(--success-color);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: var(--border-radius);
+                    box-shadow: var(--shadow);
+                    z-index: 10000;
+                    animation: slideIn 0.3s ease-out;
+                `;
+
+                document.body.appendChild(notification);
+
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease-in';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            getAverageScore() {
+                return this.performanceScore.reduce((a, b) => a + b, 0) / this.performanceScore.length;
+            }
+
+            saveMetrics() {
+                this.saveToStorage('cpuUsage', this.cpuUsage);
+                this.saveToStorage('memoryUsage', this.memoryUsage);
+                this.saveToStorage('networkUsage', this.networkUsage);
+                this.saveToStorage('performanceScore', this.performanceScore);
+            }
+
+            updateUI() {
+                this.updateMetrics();
+                this.updateWallet();
+            }
+
+            startUpdates() {
+                // Update metrics every 2 seconds
+                const metricsInterval = setInterval(() => this.updateMetrics(), 2000);
+                this.updateIntervals.push(metricsInterval);
+
+                // Update study points every 5 seconds
+                const pointsInterval = setInterval(() => this.updateStudyPoints(), 5000);
+                this.updateIntervals.push(pointsInterval);
+            }
+
+            destroy() {
+                // Clear all intervals
+                this.updateIntervals.forEach(interval => clearInterval(interval));
+                this.updateIntervals = [];
+
+                // Remove event listeners
+                document.getElementById('theme-toggle').removeEventListener('click', this.toggleTheme);
+                document.getElementById('earn-coins-btn').removeEventListener('click', this.earnCoins);
+                document.getElementById('export-btn').removeEventListener('click', this.exportData);
+                document.removeEventListener('keydown', this.handleKeyboard);
+
+                // Destroy chart
+                if (this.chart) {
+                    this.chart.destroy();
+                }
             }
         }
 
-        function renewStreak() {
-            // Add 2 coins and increment streak
-            const coinsEarned = 2;
-            eduCoins += coinsEarned;
-            localStorage.setItem('eduCoins', eduCoins);
-            updateWallet();
-
-            // Increment streak
-            dailyStreak += 1;
-            localStorage.setItem('dailyStreak', dailyStreak);
-            document.getElementById('streak-value').textContent = dailyStreak;
-
-            // Show notification
-            alert(`Streak renewed! You earned ${coinsEarned} EduCoins and your streak is now ${dailyStreak} days!`);
-        }
-
-        function earnCoinsForStreak() {
-            // Earn coins for maintaining daily streak
-            const coinsEarned = dailyStreak; // Earn coins equal to streak days
-            eduCoins += coinsEarned;
-            localStorage.setItem('eduCoins', eduCoins);
-            updateWallet();
-
-            // Show notification for streak coins
-            alert(`Streak maintained! You earned ${coinsEarned} EduCoins for your ${dailyStreak}-day streak!`);
-        }
-
-        // Event listener for earn coins button
-        document.getElementById('earn-coins-btn').addEventListener('click', earnCoins);
-
-        // Sidebar toggle functionality
-        document.getElementById('sidebar-toggle').addEventListener('click', function() {
-            document.body.classList.toggle('sidebar-hidden');
+        // Initialize the dashboard when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.dashboard = new PerformanceDashboard();
         });
 
-        // Initial render
-        renderLeaderboard();
-
-        // Initial updates
-        updateMetrics();
-        updateStreak();
-        updateWallet();
-
-        // Update every 2 seconds
-        setInterval(updateMetrics, 2000);
-        setInterval(updateStudyPoints, 5000); // Update study points every 5 seconds
-        // Streak updates on page load and daily
+        // Add notification animations to CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
     </script>
 </body>
 </html>

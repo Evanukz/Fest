@@ -124,9 +124,12 @@
         }
     </style>
 </head>
-<body>
+<body class="parental-control-page">
     <header>
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
         <h1>Auto-Logout on Violation</h1>
+    </header>
+    <aside class="sidebar">
         <nav>
             <a href="index.html">Dashboard</a>
             <a href="rewards.html">Redeem Rewards</a>
@@ -138,8 +141,11 @@
             <a href="device-checkup.html">Device & Camera Checkup</a>
             <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
             <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+            <a href="session-lock.html">Session Lock</a>
+            <a href="app-backup.html">App Backup / Cloud Sync</a>
+            <a href="exit-confirmation.html">Exit Confirmation</a>
         </nav>
-    </header>
+    </aside>
     <main>
         <div class="metric" id="auto-logout-info">
             <h2>Automatic Logout System</h2>
@@ -462,6 +468,29 @@
             detectViolation(randomViolation, randomSeverity);
         });
         document.body.appendChild(testButton);
+
+        let sidebarVisible = true;
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('main');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+
+            sidebarVisible = !sidebarVisible;
+
+            if (sidebarVisible) {
+                sidebar.style.transform = 'translateX(0)';
+                main.style.marginLeft = '320px';
+                toggleBtn.textContent = '☰';
+            } else {
+                sidebar.style.transform = 'translateX(-100%)';
+                main.style.marginLeft = '0';
+                toggleBtn.textContent = '☰';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
 
         // Initialize
         loadViolationHistory();

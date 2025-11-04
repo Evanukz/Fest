@@ -6,15 +6,28 @@
     <title>Certificate Preview</title>
     <link rel="stylesheet" href="index.css">
 </head>
-<body>
+<body class="parental-control-page">
     <header>
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
         <h1>Certificate Preview</h1>
+    </header>
+    <aside class="sidebar">
         <nav>
             <a href="index.html">Dashboard</a>
             <a href="rewards.html">Redeem Rewards</a>
             <a href="ai-feedback.html">AI Feedback</a>
+            <a href="parental-control.html">Parental Control</a>
+            <a href="report-problem.html">Report Problem</a>
+            <a href="ai-safety-mode.html">AI Safety Mode</a>
+            <a href="device-checkup.html">Device & Camera Checkup</a>
+            <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
+            <a href="anti-recording.html">Anti-Recording AI Trigger</a>
+            <a href="auto-logout.html">Auto-Logout on Violation</a>
+            <a href="session-lock.html">Session Lock</a>
+            <a href="app-backup.html">App Backup / Cloud Sync</a>
+            <a href="exit-confirmation.html">Exit Confirmation</a>
         </nav>
-    </header>
+    </aside>
     <main>
         <div class="metric" id="certificate-preview">
             <h2>Your Achievement Certificate</h2>
@@ -122,6 +135,29 @@ Excellence in Performance Monitoring
         // Event listeners
         document.getElementById('generate-certificate-btn').addEventListener('click', generateCertificate);
         document.getElementById('download-certificate-btn').addEventListener('click', downloadCertificate);
+
+        let sidebarVisible = true;
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('main');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+
+            sidebarVisible = !sidebarVisible;
+
+            if (sidebarVisible) {
+                sidebar.style.transform = 'translateX(0)';
+                main.style.marginLeft = '320px';
+                toggleBtn.textContent = '☰';
+            } else {
+                sidebar.style.transform = 'translateX(-100%)';
+                main.style.marginLeft = '0';
+                toggleBtn.textContent = '☰';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
 
         // Initial load
         loadDataFromLocalStorage();

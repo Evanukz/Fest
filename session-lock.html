@@ -96,7 +96,8 @@
         }
 
         .lock-settings {
-            background: #f8f9fa;
+            background: black;
+            color: white;
             border: 1px solid #dee2e6;
             border-radius: 10px;
             padding: 20px;
@@ -170,7 +171,8 @@
         }
 
         .lock-history {
-            background: #e9ecef;
+            background: black;
+            color: white;
             padding: 15px;
             border-radius: 8px;
             margin: 15px 0;
@@ -193,9 +195,12 @@
         }
     </style>
 </head>
-<body>
+<body class="parental-control-page">
     <header>
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
         <h1>Session Lock</h1>
+    </header>
+    <aside class="sidebar">
         <nav>
             <a href="index.html">Dashboard</a>
             <a href="rewards.html">Redeem Rewards</a>
@@ -208,8 +213,10 @@
             <a href="anti-screenshot.html">Anti-Screenshot Warning</a>
             <a href="anti-recording.html">Anti-Recording AI Trigger</a>
             <a href="auto-logout.html">Auto-Logout on Violation</a>
+            <a href="app-backup.html">App Backup / Cloud Sync</a>
+            <a href="exit-confirmation.html">Exit Confirmation</a>
         </nav>
-    </header>
+    </aside>
     <main>
         <div class="metric" id="lock-status">
             <h2>Session Lock Status</h2>
@@ -626,6 +633,29 @@
             document.getElementById('duration-slider').value = lockDuration;
             document.getElementById('lock-duration').textContent = lockDuration + ' minutes';
         }
+
+        let sidebarVisible = true;
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('main');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+
+            sidebarVisible = !sidebarVisible;
+
+            if (sidebarVisible) {
+                sidebar.style.transform = 'translateX(0)';
+                main.style.marginLeft = '320px';
+                toggleBtn.textContent = '☰';
+            } else {
+                sidebar.style.transform = 'translateX(-100%)';
+                main.style.marginLeft = '0';
+                toggleBtn.textContent = '☰';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
 
         // Initialize
         loadSettings();

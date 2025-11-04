@@ -32,7 +32,7 @@
         }
 
         .sync-options {
-            background: #f8f9fa;
+            background: black;
             border: 1px solid #dee2e6;
             border-radius: 10px;
             padding: 20px;
@@ -147,7 +147,8 @@
         }
 
         .cloud-provider {
-            background: white;
+            background: black;
+            color: white;
             border: 2px solid #dee2e6;
             border-radius: 10px;
             padding: 15px;
@@ -163,7 +164,8 @@
 
         .cloud-provider.selected {
             border-color: #007bff;
-            background: #f8f9ff;
+            background: black;
+            color: white;
         }
 
         .cloud-provider-icon {
@@ -172,7 +174,8 @@
         }
 
         .backup-history {
-            background: #e9ecef;
+            background: black;
+            color: white;
             padding: 15px;
             border-radius: 8px;
             margin: 15px 0;
@@ -226,9 +229,12 @@
         }
     </style>
 </head>
-<body>
+<body class="parental-control-page">
     <header>
+        <button id="sidebar-toggle" aria-label="Toggle sidebar">☰</button>
         <h1>App Backup / Cloud Sync</h1>
+    </header>
+    <aside class="sidebar">
         <nav>
             <a href="index.html">Dashboard</a>
             <a href="rewards.html">Redeem Rewards</a>
@@ -242,8 +248,9 @@
             <a href="anti-recording.html">Anti-Recording AI Trigger</a>
             <a href="auto-logout.html">Auto-Logout on Violation</a>
             <a href="session-lock.html">Session Lock</a>
+            <a href="exit-confirmation.html">Exit Confirmation</a>
         </nav>
-    </header>
+    </aside>
     <main>
         <div class="metric" id="backup-overview">
             <h2>Backup & Sync Overview</h2>
@@ -647,6 +654,29 @@
         loadSettings();
         loadBackupHistory();
         updateStorageDisplay();
+
+        let sidebarVisible = true;
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const main = document.querySelector('main');
+            const toggleBtn = document.getElementById('sidebar-toggle');
+
+            sidebarVisible = !sidebarVisible;
+
+            if (sidebarVisible) {
+                sidebar.style.transform = 'translateX(0)';
+                main.style.marginLeft = '320px';
+                toggleBtn.textContent = '☰';
+            } else {
+                sidebar.style.transform = 'translateX(-100%)';
+                main.style.marginLeft = '0';
+                toggleBtn.textContent = '☰';
+            }
+        }
+
+        // Event listeners
+        document.getElementById('sidebar-toggle').addEventListener('click', toggleSidebar);
 
         // Demo: Add a test backup button
         const testBackupBtn = document.createElement('button');
